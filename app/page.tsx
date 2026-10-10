@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   CalendarDays,
   List,
@@ -14,12 +15,14 @@ import {
   AlertCircle,
   RefreshCw,
   Lock,
+  Hotel,
   Trophy,
   TrendingDown,
   Minus,
 } from 'lucide-react';
 import { fetchGames, type Game, type TicketSale } from '@/lib/supabase';
 import type { GameResult, GameStatus } from '@/lib/supabase-admin';
+import { getStadiumHotelLink } from '@/lib/affiliate';
 
 // ============================================================
 // 定数・ユーティリティ
@@ -393,7 +396,7 @@ function GameModal({
 
           {/* チケット購入リンク（終了試合では非表示） */}
           {result?.status !== 'final' && result?.status !== 'postponed' && (
-            <div className="space-y-2">
+            <div className="space-y-2 mb-5">
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
                 チケット購入
               </p>
@@ -415,6 +418,48 @@ function GameModal({
               ))}
             </div>
           )}
+
+          {/* 周辺ホテル予約・遠征サポート（楽天トラベル連携） */}
+          {(() => {
+            const hotelInfo = getStadiumHotelLink(game.stadium.id, game.stadium.name);
+            return (
+              <div className="pt-4 border-t border-slate-100">
+                <div className="flex items-center justify-between mb-2.5">
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
+                    <Hotel className="h-3.5 w-3.5 text-blue-600" />
+                    <span>周辺の宿泊・ホテル予約</span>
+                  </p>
+                  {!game.is_home && (
+                    <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 rounded-full px-2 py-0.5">
+                      遠征応援におすすめ！
+                    </span>
+                  )}
+                </div>
+
+                <a
+                  href={hotelInfo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group block w-full rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-blue-400 p-3.5 transition-all shadow-sm hover:shadow"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5 text-sm font-bold text-neutral-900 group-hover:text-blue-700 transition-colors">
+                        <span>🏨 {game.stadium.short_name}周辺のホテルを探す</span>
+                      </div>
+                      <p className="text-xs text-slate-500 mt-1 truncate">
+                        {hotelInfo.areaText} （{hotelInfo.serviceName}）
+                      </p>
+                    </div>
+                    <span className="shrink-0 flex items-center gap-1 text-xs font-bold text-blue-600 bg-blue-50 group-hover:bg-blue-100 group-hover:text-blue-700 px-3 py-1.5 rounded-lg transition-colors border border-blue-100">
+                      <span>検索</span>
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </span>
+                  </div>
+                </a>
+              </div>
+            );
+          })()}
         </div>
       )}
     </dialog>
@@ -1110,11 +1155,24 @@ export default function HomePage() {
 
         {/* フッター */}
         {!loading && (
-          <footer className="mt-10 pb-8 text-center text-xs text-slate-400 space-y-1">
+          <footer className="mt-12 pb-10 text-center text-xs text-slate-400 space-y-2">
+            <div className="flex items-center justify-center gap-4 text-xs font-medium text-slate-500">
+              <Link
+                href="/privacy"
+                className="hover:text-yellow-700 underline underline-offset-4 transition-colors"
+              >
+                プライバシーポリシー・免責事項
+              </Link>
+            </div>
             <p>このサイトは非公式のファンサイトです。</p>
             <p>
               公式情報は{' '}
-              <a href="https://www.hanshintigers.jp/" target="_blank" rel="noopener noreferrer" className="underline hover:text-yellow-600">
+              <a
+                href="https://www.hanshintigers.jp/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-yellow-600"
+              >
                 阪神タイガース公式サイト
               </a>
               {' '}でご確認ください。
