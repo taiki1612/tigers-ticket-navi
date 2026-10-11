@@ -174,21 +174,21 @@ function ScoreDisplay({ game, result }: { game: Game; result: GameResult }) {
 
   if (result.status === 'postponed') {
     return (
-      <div className="rounded-xl bg-slate-100 px-4 py-3 text-center">
-        <p className="text-sm font-bold text-slate-500">⚡ 中止</p>
+      <div className="rounded-xl bg-neutral-800 border border-neutral-700 px-4 py-3 text-center">
+        <p className="text-sm font-bold text-slate-300">⚡ 中止</p>
       </div>
     );
   }
 
   if (result.status === 'in_progress') {
     return (
-      <div className="rounded-xl bg-yellow-50 border border-yellow-200 px-4 py-3">
+      <div className="rounded-xl bg-yellow-950/40 border border-yellow-600/50 px-4 py-3">
         <div className="flex items-center justify-between mb-1">
-          <span className="flex items-center gap-1.5 text-xs font-bold text-rose-500">
+          <span className="flex items-center gap-1.5 text-xs font-bold text-rose-400">
             <span className="inline-block h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
             試合中
             {result.current_inning && (
-              <span className="text-slate-500">
+              <span className="text-slate-400">
                 {result.current_inning}回{result.is_top_inning ? '表' : '裏'}
               </span>
             )}
@@ -196,15 +196,15 @@ function ScoreDisplay({ game, result }: { game: Game; result: GameResult }) {
         </div>
         <div className="flex items-center justify-center gap-4">
           <div className="text-center">
-            <p className="text-xs text-slate-500 mb-0.5">阪神</p>
-            <p className="text-3xl font-black text-neutral-900">
+            <p className="text-xs text-slate-400 mb-0.5">阪神</p>
+            <p className="text-3xl font-black text-white">
               {tigers ?? '-'}
             </p>
           </div>
-          <span className="text-xl font-black text-slate-400">-</span>
+          <span className="text-xl font-black text-slate-500">-</span>
           <div className="text-center">
-            <p className="text-xs text-slate-500 mb-0.5">相手</p>
-            <p className="text-3xl font-black text-neutral-900">
+            <p className="text-xs text-slate-400 mb-0.5">相手</p>
+            <p className="text-3xl font-black text-white">
               {opponent ?? '-'}
             </p>
           </div>
@@ -216,25 +216,25 @@ function ScoreDisplay({ game, result }: { game: Game; result: GameResult }) {
   if (result.status === 'final' && tigers !== null && opponent !== null) {
     return (
       <div className={`rounded-xl px-4 py-3 ${
-        wl === 'win' ? 'bg-blue-50 border border-blue-200'
-        : wl === 'loss' ? 'bg-rose-50 border border-rose-200'
-        : 'bg-slate-100 border border-slate-200'
+        wl === 'win' ? 'bg-blue-950/40 border border-blue-800/60'
+        : wl === 'loss' ? 'bg-rose-950/40 border border-rose-800/60'
+        : 'bg-neutral-800 border border-neutral-700'
       }`}>
         <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-slate-500">試合終了</span>
+          <span className="text-xs font-bold text-slate-400">試合終了</span>
           <WinLossBadge wl={wl} />
         </div>
         <div className="flex items-center justify-center gap-4">
           <div className="text-center">
-            <p className="text-xs text-slate-500 mb-0.5">阪神</p>
-            <p className={`text-3xl font-black ${wl === 'win' ? 'text-blue-700' : wl === 'loss' ? 'text-rose-600' : 'text-neutral-700'}`}>
+            <p className="text-xs text-slate-400 mb-0.5">阪神</p>
+            <p className={`text-3xl font-black ${wl === 'win' ? 'text-blue-400' : wl === 'loss' ? 'text-rose-400' : 'text-slate-200'}`}>
               {tigers}
             </p>
           </div>
-          <span className="text-xl font-black text-slate-400">-</span>
+          <span className="text-xl font-black text-slate-500">-</span>
           <div className="text-center">
-            <p className="text-xs text-slate-500 mb-0.5">相手</p>
-            <p className="text-3xl font-black text-neutral-700">{opponent}</p>
+            <p className="text-xs text-slate-400 mb-0.5">相手</p>
+            <p className="text-3xl font-black text-slate-200">{opponent}</p>
           </div>
         </div>
       </div>
@@ -334,23 +334,23 @@ function GameModal({
 
   return (
     // @ts-ignore closedby は実験的属性
-    <dialog ref={dialogRef} closedby="any" className="w-[92vw] max-w-md md:max-w-lg rounded-2xl bg-white shadow-2xl m-auto p-0">
+    <dialog ref={dialogRef} closedby="any" className="w-[92vw] max-w-md md:max-w-lg rounded-2xl bg-neutral-900 border border-neutral-800 text-white shadow-2xl m-auto p-0">
       {game && (
         <div className="p-6">
           {/* ヘッダー */}
           <div className="flex items-start justify-between gap-3 mb-5">
             <div>
-              <p className="text-xs text-slate-500 font-medium mb-1">{formatDate(game.game_date)}</p>
+              <p className="text-xs text-slate-400 font-medium mb-1">{formatDate(game.game_date)}</p>
               <div className="flex items-center gap-2 flex-wrap">
                 <HomeAwayBadge isHome={game.is_home} />
-                <h2 className="text-xl font-black text-neutral-900">
+                <h2 className="text-xl font-black text-white">
                   {game.is_home ? 'VS' : '@'} {game.opponent.name}
                 </h2>
               </div>
             </div>
             <button
               onClick={() => dialogRef.current?.close()}
-              className="shrink-0 rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+              className="shrink-0 rounded-full p-2 text-slate-400 hover:bg-neutral-800 hover:text-white transition-colors"
               aria-label="閉じる"
             >
               <X className="h-5 w-5" />
@@ -366,14 +366,14 @@ function GameModal({
 
           {/* 試合情報 */}
           <div className="space-y-3 mb-5">
-            <div className="flex items-center gap-2 text-sm text-slate-600">
+            <div className="flex items-center gap-2 text-sm text-slate-200">
               <Clock className="h-4 w-4 text-slate-400 shrink-0" />
               <span>試合開始 {game.game_time}</span>
             </div>
-            <div className="flex items-center gap-2 text-sm text-slate-600">
+            <div className="flex items-center gap-2 text-sm text-slate-200">
               <MapPin className="h-4 w-4 text-slate-400 shrink-0" />
               <span>{game.stadium.name}</span>
-              <span className="ml-auto shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+              <span className="ml-auto shrink-0 rounded-full bg-neutral-800 border border-neutral-700 px-2.5 py-0.5 text-xs font-medium text-slate-300">
                 {game.stadium.short_name}
               </span>
             </div>
@@ -381,13 +381,13 @@ function GameModal({
 
           {/* チケット発売状況（未来の試合のみ） */}
           {game.ticket_sale && result?.status === 'scheduled' || !result ? (
-            <div className="mb-5 rounded-xl bg-slate-50 p-4">
+            <div className="mb-5 rounded-xl bg-neutral-800/80 border border-neutral-700/60 p-4">
               {game.ticket_sale && (
                 <>
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-2">
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">
                     チケット発売情報
                   </p>
-                  <p className="text-sm font-bold text-slate-800 mb-2">{game.ticket_sale.title}</p>
+                  <p className="text-sm font-bold text-white mb-2">{game.ticket_sale.title}</p>
                   <TicketBadge sale={game.ticket_sale} />
                 </>
               )}
@@ -397,7 +397,7 @@ function GameModal({
           {/* チケット購入リンク（終了試合では非表示） */}
           {result?.status !== 'final' && result?.status !== 'postponed' && (
             <div className="space-y-2 mb-5">
-              <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide mb-3">
+              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">
                 チケット購入
               </p>
               {game.ticket_links.map((link) => (
@@ -408,8 +408,8 @@ function GameModal({
                   rel="noopener noreferrer"
                   className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-all ${
                     link.isPrimary
-                      ? 'bg-yellow-400 text-neutral-950 hover:bg-yellow-300 shadow-sm'
-                      : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                      ? 'bg-yellow-400 text-neutral-950 hover:bg-yellow-300 shadow-sm font-bold'
+                      : 'bg-neutral-800 text-slate-200 hover:bg-neutral-700 border border-neutral-700'
                   }`}
                 >
                   <span>{link.label}</span>
@@ -423,14 +423,14 @@ function GameModal({
           {(() => {
             const hotelInfo = getStadiumHotelLink(game.stadium.id, game.stadium.name);
             return (
-              <div className="pt-4 border-t border-slate-100">
+              <div className="pt-4 border-t border-neutral-800">
                 <div className="flex items-center justify-between mb-2.5">
-                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wide flex items-center gap-1.5">
-                    <Hotel className="h-3.5 w-3.5 text-blue-600" />
+                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
+                    <Hotel className="h-3.5 w-3.5 text-blue-400" />
                     <span>周辺の宿泊・ホテル予約</span>
                   </p>
                   {!game.is_home && (
-                    <span className="text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 rounded-full px-2 py-0.5">
+                    <span className="text-[10px] font-bold text-amber-300 bg-amber-950/60 border border-amber-800/80 rounded-full px-2 py-0.5">
                       遠征応援におすすめ！
                     </span>
                   )}
@@ -440,18 +440,18 @@ function GameModal({
                   href={hotelInfo.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group block w-full rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white hover:border-blue-400 p-3.5 transition-all shadow-sm hover:shadow"
+                  className="group block w-full rounded-xl border border-neutral-700 bg-neutral-800/60 hover:bg-neutral-800 hover:border-blue-400 p-3.5 transition-all shadow-sm hover:shadow"
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center gap-1.5 text-sm font-bold text-neutral-900 group-hover:text-blue-700 transition-colors">
+                      <div className="flex items-center gap-1.5 text-sm font-bold text-white group-hover:text-blue-300 transition-colors">
                         <span>🏨 {game.stadium.short_name}周辺のホテルを探す</span>
                       </div>
-                      <p className="text-xs text-slate-500 mt-1 truncate">
+                      <p className="text-xs text-slate-400 mt-1 truncate">
                         {hotelInfo.areaText} （{hotelInfo.serviceName}）
                       </p>
                     </div>
-                    <span className="shrink-0 flex items-center gap-1 text-xs font-bold text-blue-600 bg-blue-50 group-hover:bg-blue-100 group-hover:text-blue-700 px-3 py-1.5 rounded-lg transition-colors border border-blue-100">
+                    <span className="shrink-0 flex items-center gap-1 text-xs font-bold text-blue-400 bg-blue-950/60 group-hover:bg-blue-900 group-hover:text-blue-200 px-3 py-1.5 rounded-lg transition-colors border border-blue-900/80">
                       <span>検索</span>
                       <ExternalLink className="h-3.5 w-3.5" />
                     </span>
