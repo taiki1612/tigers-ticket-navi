@@ -479,24 +479,26 @@ function GameCard({
   result: GameResult | undefined;
   onClick: () => void;
 }) {
-  const wl = result ? calcWinLoss(game, result) : null;
+  const isFinal = result?.status === 'final';
+  const wl = isFinal ? calcWinLoss(game, result) : null;
 
   return (
     <button
       onClick={onClick}
-      className={`w-full text-left rounded-2xl bg-white border p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.98] group ${
-        wl === 'win'  ? 'border-blue-200 hover:border-blue-300'
-        : wl === 'loss' ? 'border-rose-200 hover:border-rose-300'
-        : 'border-slate-200 hover:border-yellow-300'
+      className={`w-full text-left rounded-2xl border p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.98] group ${
+        isFinal
+          ? 'bg-slate-50/80 border-slate-200/80 opacity-75 hover:opacity-100'
+          : 'bg-white border-slate-200 hover:border-yellow-300'
       }`}
     >
       <div className="flex items-center gap-3">
         {/* 日付 */}
         <div className={`shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center font-black ${
-          wl === 'win'  ? 'bg-blue-600 text-white'
-          : wl === 'loss' ? 'bg-rose-500 text-white'
-          : game.is_home ? 'bg-yellow-400 text-neutral-950'
-          : 'bg-slate-100 text-slate-700'
+          isFinal
+            ? 'bg-slate-200 text-slate-600 font-semibold'
+            : game.is_home
+              ? 'bg-yellow-400 text-neutral-950'
+              : 'bg-slate-100 text-slate-700'
         }`}>
           <span className="text-lg leading-none">{game.game_date.split('-')[2]}</span>
           <span className="text-[10px] leading-none mt-0.5">
@@ -508,7 +510,7 @@ function GameCard({
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
             <HomeAwayBadge isHome={game.is_home} />
-            <span className="text-base font-black text-neutral-900 truncate">
+            <span className={`text-base font-black truncate ${isFinal ? 'text-slate-600' : 'text-neutral-900'}`}>
               vs {game.opponent.short_name}
             </span>
             {/* 勝敗バッジ（コンパクト） */}
@@ -604,14 +606,16 @@ function CalendarView({
           // この日の試合結果（最初の試合を使用）
           const firstGame   = dayGames[0];
           const firstResult = firstGame ? results.get(firstGame.id) : undefined;
-          const wl          = firstGame && firstResult ? calcWinLoss(firstGame, firstResult) : null;
+          const isDayFinal  = dayGames.length > 0 && dayGames.every((g) => {
+            const r = results.get(g.id);
+            return r?.status === 'final';
+          });
 
-          // 背景色: 勝利＞敗戦＞HOME＞AWAY＞なし
+          // 背景色: 試合中 ＞ 終了（目立たない淡いグレー） ＞ 中止 ＞ HOME ＞ AWAY ＞ なし
           const bg =
-            wl === 'win'   ? 'bg-blue-50/80 border-blue-100'
-            : wl === 'loss'  ? 'bg-rose-50/80 border-rose-100'
+            firstResult?.status === 'in_progress' ? 'bg-amber-50/90 border-amber-300 ring-1 ring-amber-300'
+            : isDayFinal ? 'bg-slate-100/70 border-slate-200/60 opacity-80 hover:opacity-100'
             : firstResult?.status === 'postponed' ? 'bg-slate-100/70 border-slate-200'
-            : firstResult?.status === 'in_progress' ? 'bg-amber-50/90 border-amber-200'
             : dayGames.some((g) => g.is_home)  ? 'bg-yellow-50/90 border-yellow-200/70'
             : dayGames.some((g) => !g.is_home) ? 'bg-slate-50 border-slate-200/60'
             : 'border-slate-100 hover:bg-slate-50/50';
@@ -656,14 +660,15 @@ function CalendarView({
                   {dayGames.slice(0, 2).map((g) => {
                     const r = results.get(g.id);
                     const cellWl = r ? calcWinLoss(g, r) : null;
+                    const isGameFinal = r?.status === 'final';
                     return (
                       <div
                         key={g.id}
                         className={`rounded md:rounded-md px-1 md:px-2 py-0.5 md:py-1 text-[9px] md:text-xs font-black leading-tight text-center md:text-left truncate shadow-xs ${
-                          cellWl === 'win'  ? 'bg-blue-600 text-white'
-                          : cellWl === 'loss'  ? 'bg-rose-500 text-white'
+                          r?.status === 'in_progress' ? 'bg-rose-500 text-white animate-pulse'
+                          : isGameFinal
+                            ? 'bg-slate-200/90 text-slate-600 font-semibold border border-slate-300/50'
                           : r?.status === 'postponed' ? 'bg-slate-300 text-slate-700'
-                          : r?.status === 'in_progress' ? 'bg-rose-500 text-white animate-pulse'
                           : g.is_home ? 'bg-yellow-400 text-neutral-950'
                           : 'bg-slate-600 text-white'
                         }`}
