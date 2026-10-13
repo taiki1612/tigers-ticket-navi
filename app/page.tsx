@@ -487,18 +487,18 @@ function GameCard({
       onClick={onClick}
       className={`w-full text-left rounded-2xl border p-4 shadow-sm hover:shadow-md transition-all active:scale-[0.98] group ${
         isFinal
-          ? 'bg-slate-50/80 border-slate-200/80 opacity-75 hover:opacity-100'
+          ? 'bg-slate-50/50 border-slate-200/50 opacity-60 hover:opacity-100'
           : 'bg-white border-slate-200 hover:border-yellow-300'
       }`}
     >
       <div className="flex items-center gap-3">
         {/* 日付 */}
-        <div className={`shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center font-black ${
+        <div className={`shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center ${
           isFinal
-            ? 'bg-slate-200 text-slate-600 font-semibold'
+            ? 'bg-slate-100 text-slate-400 font-medium'
             : game.is_home
-              ? 'bg-yellow-400 text-neutral-950'
-              : 'bg-slate-100 text-slate-700'
+              ? 'bg-yellow-400 text-neutral-950 font-black'
+              : 'bg-slate-100 text-slate-700 font-black'
         }`}>
           <span className="text-lg leading-none">{game.game_date.split('-')[2]}</span>
           <span className="text-[10px] leading-none mt-0.5">
@@ -509,14 +509,14 @@ function GameCard({
         {/* 試合情報 */}
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
-            <HomeAwayBadge isHome={game.is_home} />
-            <span className={`text-base font-black truncate ${isFinal ? 'text-slate-600' : 'text-neutral-900'}`}>
+            {!isFinal && <HomeAwayBadge isHome={game.is_home} />}
+            <span className={`text-base truncate ${isFinal ? 'text-slate-500 font-bold' : 'text-neutral-900 font-black'}`}>
               vs {game.opponent.short_name}
             </span>
             {/* 勝敗バッジ（コンパクト） */}
             {wl && <WinLossBadge wl={wl} />}
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
+          <div className="flex items-center gap-3 text-xs text-slate-400">
             <span className="flex items-center gap-1">
               <MapPin className="h-3 w-3" />
               {game.stadium.short_name}
@@ -603,19 +603,19 @@ function CalendarView({
           const isSun     = dow === 0;
           const isSat     = dow === 6;
 
-          // この日の試合結果（最初の試合を使用）
+          // この日の試合結果（合致している試合があるか）
           const firstGame   = dayGames[0];
           const firstResult = firstGame ? results.get(firstGame.id) : undefined;
-          const isDayFinal  = dayGames.length > 0 && dayGames.every((g) => {
+          const isDayFinal  = dayGames.length > 0 && dayGames.some((g) => {
             const r = results.get(g.id);
             return r?.status === 'final';
           });
 
-          // 背景色: 試合中 ＞ 終了（目立たない淡いグレー） ＞ 中止 ＞ HOME ＞ AWAY ＞ なし
+          // 背景色: 試合中 ＞ 終了（目立たない薄いグレー・透過） ＞ 中止 ＞ HOME ＞ AWAY ＞ なし
           const bg =
             firstResult?.status === 'in_progress' ? 'bg-amber-50/90 border-amber-300 ring-1 ring-amber-300'
-            : isDayFinal ? 'bg-slate-100/70 border-slate-200/60 opacity-80 hover:opacity-100'
-            : firstResult?.status === 'postponed' ? 'bg-slate-100/70 border-slate-200'
+            : isDayFinal ? 'bg-slate-50/60 border-slate-200/50 opacity-60 hover:opacity-100 transition-opacity'
+            : firstResult?.status === 'postponed' ? 'bg-slate-100/60 border-slate-200'
             : dayGames.some((g) => g.is_home)  ? 'bg-yellow-50/90 border-yellow-200/70'
             : dayGames.some((g) => !g.is_home) ? 'bg-slate-50 border-slate-200/60'
             : 'border-slate-100 hover:bg-slate-50/50';
@@ -639,15 +639,17 @@ function CalendarView({
                 <span className={`text-xs md:text-sm font-bold leading-none ${
                   isToday
                     ? 'flex h-5 w-5 md:h-6 md:w-6 items-center justify-center rounded-full bg-yellow-400 text-neutral-950 text-[11px] md:text-xs font-black shadow-xs'
-                    : isSun ? 'text-rose-500'
-                    : isSat ? 'text-blue-500'
-                    : 'text-neutral-700'
+                    : isDayFinal
+                      ? 'text-slate-400 font-medium'
+                      : isSun ? 'text-rose-500'
+                      : isSat ? 'text-blue-500'
+                      : 'text-neutral-700'
                 }`}>
                   {day}
                 </span>
 
-                {/* PC表示時の追加バッジ（HOME/AWAY） */}
-                {dayGames.length > 0 && (
+                {/* PC表示時の追加バッジ（HOME/AWAY：終了した試合では目立たないよう非表示） */}
+                {dayGames.length > 0 && !isDayFinal && (
                   <span className="hidden md:inline-block">
                     <HomeAwayBadge isHome={dayGames[0].is_home} />
                   </span>
@@ -664,19 +666,19 @@ function CalendarView({
                     return (
                       <div
                         key={g.id}
-                        className={`rounded md:rounded-md px-1 md:px-2 py-0.5 md:py-1 text-[9px] md:text-xs font-black leading-tight text-center md:text-left truncate shadow-xs ${
-                          r?.status === 'in_progress' ? 'bg-rose-500 text-white animate-pulse'
+                        className={`rounded md:rounded-md px-1 md:px-2 py-0.5 md:py-1 text-[9px] md:text-xs leading-tight text-center md:text-left truncate shadow-xs transition-colors ${
+                          r?.status === 'in_progress' ? 'bg-rose-500 text-white animate-pulse font-black'
                           : isGameFinal
-                            ? 'bg-slate-200/90 text-slate-600 font-semibold border border-slate-300/50'
-                          : r?.status === 'postponed' ? 'bg-slate-300 text-slate-700'
-                          : g.is_home ? 'bg-yellow-400 text-neutral-950'
-                          : 'bg-slate-600 text-white'
+                            ? 'bg-slate-100 text-slate-400 font-medium border border-slate-200/80 shadow-none'
+                          : r?.status === 'postponed' ? 'bg-slate-200/80 text-slate-500'
+                          : g.is_home ? 'bg-yellow-400 text-neutral-950 font-black'
+                          : 'bg-slate-600 text-white font-black'
                         }`}
                       >
                         {/* スマホ表示（超コンパクト） */}
                         <div className="md:hidden">
                           {r?.status === 'postponed' ? '中止'
-                            : r?.status === 'final' && r.home_score !== null
+                            : isGameFinal && r.home_score !== null
                               ? (() => {
                                   const { tigers, opponent } = getScores(g, r);
                                   return `${cellWl === 'win' ? '○' : cellWl === 'loss' ? '●' : '△'}${tigers}-${opponent}`;
@@ -692,9 +694,9 @@ function CalendarView({
                             <span className="truncate">
                               {g.opponent.short_name}
                             </span>
-                            <span className="shrink-0 font-bold">
+                            <span className={`shrink-0 ${isGameFinal ? 'font-medium' : 'font-bold'}`}>
                               {r?.status === 'postponed' ? '中止'
-                                : r?.status === 'final' && r.home_score !== null
+                                : isGameFinal && r.home_score !== null
                                   ? (() => {
                                       const { tigers, opponent } = getScores(g, r);
                                       return `${cellWl === 'win' ? '○' : cellWl === 'loss' ? '●' : '△'} ${tigers}-${opponent}`;
@@ -704,9 +706,9 @@ function CalendarView({
                                 : g.game_time}
                             </span>
                           </div>
-                          <div className="flex items-center justify-between text-[10px] opacity-85 font-normal pt-0.5">
+                          <div className="flex items-center justify-between text-[10px] opacity-75 font-normal pt-0.5">
                             <span>{g.stadium.short_name}</span>
-                            {r?.status !== 'final' && <span>{g.is_home ? '主催' : '遠征'}</span>}
+                            {!isGameFinal && <span>{g.is_home ? '主催' : '遠征'}</span>}
                           </div>
                         </div>
                       </div>
