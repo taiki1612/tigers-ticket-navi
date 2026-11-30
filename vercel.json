@@ -1,8 +1,0 @@
-{
-  "crons": [
-    {
-      "path": "/api/scores/refresh",
-      "schedule": "0 15 * * *"
-    }
-  ]
-}

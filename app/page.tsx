@@ -13,15 +13,9 @@ import {
   Clock,
   X,
   AlertCircle,
-  RefreshCw,
-  Lock,
   Hotel,
-  Trophy,
-  TrendingDown,
-  Minus,
 } from 'lucide-react';
 import { fetchGames, type Game, type TicketSale } from '@/lib/supabase';
-import type { GameResult, GameStatus } from '@/lib/supabase-admin';
 import { getStadiumHotelLink } from '@/lib/affiliate';
 
 // ============================================================
@@ -30,10 +24,6 @@ import { getStadiumHotelLink } from '@/lib/affiliate';
 
 const MONTHS = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
 const WEEKDAYS = ['日','月','火','水','木','金','土'];
-const HANSHIN_ID = 'T';
-
-/** ライブゲームの自動更新間隔（ms） */
-const LIVE_POLL_INTERVAL = 60_000; // 1分
 
 function getYearMonth(dateStr: string): { year: number; month: number } {
   const [y, m] = dateStr.split('-').map(Number);
@@ -59,12 +49,9 @@ function getTodayDateStr(): string {
 }
 
 /**
- * 終了した試合や、日付が過ぎた未実施の試合（CS早期決着による開催消滅など）を
- * 目立たない表示（トーンダウン）にするかどうかを判定する
+ * 試合日が今日より過去（終了済み・過去予定）かを判定する
  */
-function isGameMuted(game: Game, result: GameResult | undefined, todayStr: string): boolean {
-  if (result?.status === 'final' || result?.status === 'cancelled') return true;
-  if (result?.status === 'in_progress' || result?.status === 'postponed') return false;
+function isPastGame(game: Game, todayStr: string): boolean {
   return game.game_date < todayStr;
 }
 
@@ -126,191 +113,14 @@ function HomeAwayBadge({ isHome }: { isHome: boolean }) {
 }
 
 // ============================================================
-// スコア・試合結果表示
-// ============================================================
-
-/** 阪神視点での勝敗を計算 */
-function calcWinLoss(
-  game: Game,
-  result: GameResult
-): 'win' | 'loss' | 'draw' | null {
-  if (result.status !== 'final') return null;
-  if (result.home_score === null || result.visitor_score === null) return null;
-
-  const tigersScore = game.is_home ? result.home_score : result.visitor_score;
-  const opponentScore = game.is_home ? result.visitor_score : result.home_score;
-
-  if (tigersScore > opponentScore) return 'win';
-  if (tigersScore < opponentScore) return 'loss';
-  return 'draw';
-}
-
-/** 阪神のスコアと相手スコアを返す */
-function getScores(
-  game: Game,
-  result: GameResult
-): { tigers: number | null; opponent: number | null } {
-  return {
-    tigers:   game.is_home ? result.home_score : result.visitor_score,
-    opponent: game.is_home ? result.visitor_score : result.home_score,
-  };
-}
-
-/** 勝敗バッジ */
-function WinLossBadge({ wl }: { wl: 'win' | 'loss' | 'draw' | null }) {
-  if (!wl) return null;
-  if (wl === 'win') {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-blue-600 px-2.5 py-0.5 text-[11px] font-black text-white">
-        <Trophy className="h-3 w-3" />
-        勝利
-      </span>
-    );
-  }
-  if (wl === 'loss') {
-    return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-rose-500 px-2.5 py-0.5 text-[11px] font-black text-white">
-        <TrendingDown className="h-3 w-3" />
-        敗戦
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-slate-400 px-2.5 py-0.5 text-[11px] font-black text-white">
-      <Minus className="h-3 w-3" />
-      引分
-    </span>
-  );
-}
-
-/** スコア表示（大きめ） */
-function ScoreDisplay({ game, result }: { game: Game; result: GameResult }) {
-  const { tigers, opponent } = getScores(game, result);
-  const wl = calcWinLoss(game, result);
-
-  if (result.status === 'postponed') {
-    return (
-      <div className="rounded-xl bg-neutral-800 border border-neutral-700 px-4 py-3 text-center">
-        <p className="text-sm font-bold text-slate-300">⚡ 中止</p>
-      </div>
-    );
-  }
-
-  if (result.status === 'in_progress') {
-    return (
-      <div className="rounded-xl bg-yellow-950/40 border border-yellow-600/50 px-4 py-3">
-        <div className="flex items-center justify-between mb-1">
-          <span className="flex items-center gap-1.5 text-xs font-bold text-rose-400">
-            <span className="inline-block h-2 w-2 rounded-full bg-rose-500 animate-pulse" />
-            試合中
-            {result.current_inning && (
-              <span className="text-slate-400">
-                {result.current_inning}回{result.is_top_inning ? '表' : '裏'}
-              </span>
-            )}
-          </span>
-        </div>
-        <div className="flex items-center justify-center gap-4">
-          <div className="text-center">
-            <p className="text-xs text-slate-400 mb-0.5">阪神</p>
-            <p className="text-3xl font-black text-white">
-              {tigers ?? '-'}
-            </p>
-          </div>
-          <span className="text-xl font-black text-slate-500">-</span>
-          <div className="text-center">
-            <p className="text-xs text-slate-400 mb-0.5">相手</p>
-            <p className="text-3xl font-black text-white">
-              {opponent ?? '-'}
-            </p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (result.status === 'final' && tigers !== null && opponent !== null) {
-    return (
-      <div className={`rounded-xl px-4 py-3 ${
-        wl === 'win' ? 'bg-blue-950/40 border border-blue-800/60'
-        : wl === 'loss' ? 'bg-rose-950/40 border border-rose-800/60'
-        : 'bg-neutral-800 border border-neutral-700'
-      }`}>
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs font-bold text-slate-400">試合終了</span>
-          <WinLossBadge wl={wl} />
-        </div>
-        <div className="flex items-center justify-center gap-4">
-          <div className="text-center">
-            <p className="text-xs text-slate-400 mb-0.5">阪神</p>
-            <p className={`text-3xl font-black ${wl === 'win' ? 'text-blue-400' : wl === 'loss' ? 'text-rose-400' : 'text-slate-200'}`}>
-              {tigers}
-            </p>
-          </div>
-          <span className="text-xl font-black text-slate-500">-</span>
-          <div className="text-center">
-            <p className="text-xs text-slate-400 mb-0.5">相手</p>
-            <p className="text-3xl font-black text-slate-200">{opponent}</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return null;
-}
-
-/** カードやカレンダーセル用のコンパクトスコア表示 */
-function ScoreChip({ game, result }: { game: Game; result: GameResult | undefined }) {
-  if (!result) return null;
-
-  if (result.status === 'postponed') {
-    return (
-      <span className="text-[10px] font-bold text-slate-400 bg-slate-100 rounded px-1">
-        中止
-      </span>
-    );
-  }
-
-  if (result.status === 'in_progress') {
-    const { tigers, opponent } = getScores(game, result);
-    return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-black text-rose-600 bg-rose-50 rounded px-1 py-0.5">
-        <span className="h-1.5 w-1.5 rounded-full bg-rose-500 animate-pulse inline-block" />
-        {tigers ?? '-'}-{opponent ?? '-'}
-        {result.current_inning && <span className="text-slate-400">{result.current_inning}回</span>}
-      </span>
-    );
-  }
-
-  if (result.status === 'final' && result.home_score !== null) {
-    const { tigers, opponent } = getScores(game, result);
-    const wl = calcWinLoss(game, result);
-    return (
-      <span className={`text-[10px] font-black rounded px-1 py-0.5 ${
-        wl === 'win'  ? 'bg-blue-100 text-blue-700'
-        : wl === 'loss' ? 'bg-rose-100 text-rose-700'
-        : 'bg-slate-100 text-slate-600'
-      }`}>
-        {wl === 'win' ? '○' : wl === 'loss' ? '●' : '△'}{tigers}-{opponent}
-      </span>
-    );
-  }
-
-  return null;
-}
-
-// ============================================================
 // 試合詳細モーダル
 // ============================================================
 
 function GameModal({
   game,
-  result,
   onClose,
 }: {
   game: Game | null;
-  result: GameResult | undefined;
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -348,6 +158,8 @@ function GameModal({
     return () => dialog.removeEventListener('close', handler);
   }, [onClose]);
 
+  const isPast = game ? isPastGame(game, getTodayDateStr()) : false;
+
   return (
     // @ts-ignore closedby は実験的属性
     <dialog ref={dialogRef} closedby="any" className="w-[92vw] max-w-md md:max-w-lg rounded-2xl bg-neutral-900 border border-neutral-800 text-white shadow-2xl m-auto p-0">
@@ -373,13 +185,6 @@ function GameModal({
             </button>
           </div>
 
-          {/* スコア / 試合結果 */}
-          {result && (
-            <div className="mb-5">
-              <ScoreDisplay game={game} result={result} />
-            </div>
-          )}
-
           {/* 試合情報 */}
           <div className="space-y-3 mb-5">
             <div className="flex items-center gap-2 text-sm text-slate-200">
@@ -395,23 +200,26 @@ function GameModal({
             </div>
           </div>
 
-          {/* チケット発売状況（未来の試合のみ） */}
-          {game.ticket_sale && result?.status === 'scheduled' || !result ? (
-            <div className="mb-5 rounded-xl bg-neutral-800/80 border border-neutral-700/60 p-4">
-              {game.ticket_sale && (
-                <>
-                  <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">
-                    チケット発売情報
-                  </p>
-                  <p className="text-sm font-bold text-white mb-2">{game.ticket_sale.title}</p>
-                  <TicketBadge sale={game.ticket_sale} />
-                </>
-              )}
+          {/* 過去試合の案内 */}
+          {isPast && (
+            <div className="mb-5 rounded-xl bg-neutral-800/70 border border-neutral-700/60 px-4 py-3 text-center">
+              <p className="text-xs font-medium text-slate-400">この試合の日程は終了しました</p>
             </div>
-          ) : null}
+          )}
 
-          {/* チケット購入リンク（終了試合では非表示） */}
-          {result?.status !== 'final' && result?.status !== 'postponed' && (
+          {/* チケット発売状況（当日・未来の試合のみ） */}
+          {!isPast && game.ticket_sale && (
+            <div className="mb-5 rounded-xl bg-neutral-800/80 border border-neutral-700/60 p-4">
+              <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-2">
+                チケット発売情報
+              </p>
+              <p className="text-sm font-bold text-white mb-2">{game.ticket_sale.title}</p>
+              <TicketBadge sale={game.ticket_sale} />
+            </div>
+          )}
+
+          {/* チケット購入リンク（当日・未来の試合のみ） */}
+          {!isPast && (
             <div className="space-y-2 mb-5">
               <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">
                 チケット購入
@@ -488,17 +296,13 @@ function GameModal({
 
 function GameCard({
   game,
-  result,
   onClick,
 }: {
   game: Game;
-  result: GameResult | undefined;
   onClick: () => void;
 }) {
   const todayStr = getTodayDateStr();
-  const isFinal = result?.status === 'final';
-  const isMuted = isGameMuted(game, result, todayStr);
-  const wl = isFinal ? calcWinLoss(game, result) : null;
+  const isMuted = isPastGame(game, todayStr);
 
   return (
     <button
@@ -531,8 +335,6 @@ function GameCard({
             <span className={`text-base truncate ${isMuted ? 'text-slate-500 font-bold' : 'text-neutral-900 font-black'}`}>
               vs {game.opponent.short_name}
             </span>
-            {/* 勝敗バッジ（コンパクト） */}
-            {wl && <WinLossBadge wl={wl} />}
           </div>
           <div className="flex items-center gap-3 text-xs text-slate-400">
             <span className="flex items-center gap-1">
@@ -544,14 +346,11 @@ function GameCard({
               {game.game_time}〜
             </span>
           </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {/* スコアチップ */}
-            <ScoreChip game={game} result={result} />
-            {/* チケットバッジ（未来試合のみ） */}
-            {(!result || result.status === 'scheduled') && !isMuted && (
+          {!isMuted && game.ticket_sale && (
+            <div className="mt-2 flex flex-wrap gap-1.5">
               <TicketBadge sale={game.ticket_sale} />
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <ChevronRight className="h-5 w-5 text-slate-300 group-hover:text-yellow-500 transition-colors shrink-0" />
@@ -566,13 +365,11 @@ function GameCard({
 
 function CalendarView({
   games,
-  results,
   year,
   month,
   onGameClick,
 }: {
   games: Game[];
-  results: Map<string, GameResult>;
   year: number;
   month: number;
   onGameClick: (g: Game) => void;
@@ -622,18 +419,12 @@ function CalendarView({
           const isSun     = dow === 0;
           const isSat     = dow === 6;
 
-          // この日の試合結果（終了済み・過去日など目立たなくする対象があるか）
-          const firstGame   = dayGames[0];
-          const firstResult = firstGame ? results.get(firstGame.id) : undefined;
-          const isDayMuted  = dayGames.length > 0 && dayGames.some((g) =>
-            isGameMuted(g, results.get(g.id), todayStr)
-          );
+          // この日の試合が過去日（目立たなくする対象）か判定
+          const isDayMuted = dayGames.length > 0 && dayGames.every((g) => isPastGame(g, todayStr));
 
-          // 背景色: 試合中 ＞ 終了・過去日（目立たない薄いグレー・透過） ＞ 中止 ＞ HOME ＞ AWAY ＞ なし
+          // 背景色: 過去日（目立たない薄いグレー・透過） ＞ HOME ＞ AWAY ＞ なし
           const bg =
-            firstResult?.status === 'in_progress' ? 'bg-amber-50/90 border-amber-300 ring-1 ring-amber-300'
-            : isDayMuted ? 'bg-slate-50/60 border-slate-200/50 opacity-60 hover:opacity-100 transition-opacity'
-            : firstResult?.status === 'postponed' ? 'bg-slate-100/60 border-slate-200'
+            isDayMuted ? 'bg-slate-50/60 border-slate-200/50 opacity-60 hover:opacity-100 transition-opacity'
             : dayGames.some((g) => g.is_home)  ? 'bg-yellow-50/90 border-yellow-200/70'
             : dayGames.some((g) => !g.is_home) ? 'bg-slate-50 border-slate-200/60'
             : 'border-slate-100 hover:bg-slate-50/50';
@@ -666,7 +457,7 @@ function CalendarView({
                   {day}
                 </span>
 
-                {/* PC表示時の追加バッジ（HOME/AWAY：終了・過去日の試合では目立たないよう非表示） */}
+                {/* PC表示時の追加バッジ（HOME/AWAY：過去日の試合では目立たないよう非表示） */}
                 {dayGames.length > 0 && !isDayMuted && (
                   <span className="hidden md:inline-block">
                     <HomeAwayBadge isHome={dayGames[0].is_home} />
@@ -678,51 +469,30 @@ function CalendarView({
               {dayGames.length > 0 && (
                 <div className="w-full space-y-1">
                   {dayGames.slice(0, 2).map((g) => {
-                    const r = results.get(g.id);
-                    const cellWl = r ? calcWinLoss(g, r) : null;
-                    const isGameFinal = r?.status === 'final';
-                    const isMuted = isGameMuted(g, r, todayStr);
+                    const isMuted = isPastGame(g, todayStr);
                     return (
                       <div
                         key={g.id}
                         className={`rounded md:rounded-md px-1 md:px-2 py-0.5 md:py-1 text-[9px] md:text-xs leading-tight text-center md:text-left truncate shadow-xs transition-colors ${
-                          r?.status === 'in_progress' ? 'bg-rose-500 text-white animate-pulse font-black'
-                          : isMuted
+                          isMuted
                             ? 'bg-slate-100 text-slate-400 font-medium border border-slate-200/80 shadow-none'
-                          : r?.status === 'postponed' ? 'bg-slate-200/80 text-slate-500'
                           : g.is_home ? 'bg-yellow-400 text-neutral-950 font-black'
                           : 'bg-slate-600 text-white font-black'
                         }`}
                       >
                         {/* スマホ表示（超コンパクト） */}
                         <div className="md:hidden">
-                          {r?.status === 'postponed' ? '中止'
-                            : isGameFinal && r.home_score !== null
-                              ? (() => {
-                                  const { tigers, opponent } = getScores(g, r);
-                                  return `${cellWl === 'win' ? '○' : cellWl === 'loss' ? '●' : '△'}${tigers}-${opponent}`;
-                                })()
-                            : r?.status === 'in_progress'
-                              ? '●LIVE'
-                            : g.opponent.short_name.slice(0, 4)}
+                          {g.opponent.short_name.slice(0, 4)}
                         </div>
 
-                        {/* PC表示（リッチ情報：対戦相手 + スコア/開始時間） */}
+                        {/* PC表示（リッチ情報：対戦相手 + 開始時間） */}
                         <div className="hidden md:block">
                           <div className="flex items-center justify-between gap-1">
                             <span className="truncate">
                               {g.opponent.short_name}
                             </span>
                             <span className={`shrink-0 ${isMuted ? 'font-medium' : 'font-bold'}`}>
-                              {r?.status === 'postponed' ? '中止'
-                                : isGameFinal && r.home_score !== null
-                                  ? (() => {
-                                      const { tigers, opponent } = getScores(g, r);
-                                      return `${cellWl === 'win' ? '○' : cellWl === 'loss' ? '●' : '△'} ${tigers}-${opponent}`;
-                                    })()
-                                : r?.status === 'in_progress'
-                                  ? '●速報'
-                                : g.game_time}
+                              {g.game_time}
                             </span>
                           </div>
                           <div className="flex items-center justify-between text-[10px] opacity-75 font-normal pt-0.5">
@@ -807,40 +577,6 @@ function Skeleton() {
 }
 
 // ============================================================
-// スコア更新ボタン
-// ============================================================
-
-function RefreshButton({
-  onRefresh,
-  loading,
-  lastUpdated,
-}: {
-  onRefresh: () => void;
-  loading: boolean;
-  lastUpdated: Date | null;
-}) {
-  return (
-    <div className="flex items-center gap-2">
-      {lastUpdated && (
-        <span className="text-[10px] text-slate-400">
-          {lastUpdated.getHours().toString().padStart(2,'0')}:
-          {lastUpdated.getMinutes().toString().padStart(2,'0')} 更新
-        </span>
-      )}
-      <button
-        onClick={onRefresh}
-        disabled={loading}
-        className="flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:border-yellow-400 hover:text-neutral-900 transition-all disabled:opacity-50"
-        title="スコアを更新"
-      >
-        <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} />
-        スコア更新
-      </button>
-    </div>
-  );
-}
-
-// ============================================================
 // メインページ
 // ============================================================
 
@@ -851,14 +587,6 @@ export default function HomePage() {
   const [games,   setGames]   = useState<Game[]>([]);
   const [loading, setLoading] = useState(true);
   const [error,   setError]   = useState<string | null>(null);
-
-  // ── スコアデータ（game_id → GameResult） ──────────────────
-  const [results,       setResults]       = useState<Map<string, GameResult>>(new Map());
-  const [scoresLoading, setScoresLoading] = useState(false);
-  const [lastUpdated,   setLastUpdated]   = useState<Date | null>(null);
-  /** スコア取得の非致命的エラーメッセージ（テーブル未作成など） */
-  const [scoresWarning, setScoresWarning] = useState<string | null>(null);
-
 
   // ── UI状態 ─────────────────────────────────────────────────
   const [viewMode,       setViewMode]       = useState<ViewMode>('calendar');
@@ -875,9 +603,7 @@ export default function HomePage() {
 
         // 今日以降の最初の試合月に自動フォーカス
         // 今後の試合がない場合（シーズンオフ・過去データのみ）は最新月にフォールバック
-        const now = new Date();
-        const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-        
+        const todayStr = getTodayDateStr();
         const upcoming = data.find((g) => g.game_date >= todayStr);
         const focusGame = upcoming ?? (data.length > 0 ? data[data.length - 1] : null);
         if (focusGame) {
@@ -892,62 +618,6 @@ export default function HomePage() {
       }
     })();
   }, []);
-
-  // ── スコアデータ取得 ──────────────────────────────────────
-  const fetchScores = useCallback(async (year: number, month: number) => {
-    setScoresLoading(true);
-    setScoresWarning(null);
-    try {
-      const res = await fetch(`/api/scores?year=${year}&month=${month}`, { cache: 'no-store' });
-
-      // レスポンスボディを先に読む（エラー時もメッセージを表示するため）
-      let json: { results?: GameResult[]; warning?: string; error?: string; hint?: string } = {};
-      try {
-        json = await res.json();
-      } catch {
-        // JSONパース失敗
-      }
-
-      if (!res.ok) {
-        // 500 の場合もクラッシュせず warning 表示に留める
-        const msg = json.error ?? `スコアAPIエラー (HTTP ${res.status})`;
-        const hint = json.hint ? `\n${json.hint}` : '';
-        setScoresWarning(msg + hint);
-        return;
-      }
-
-      const newMap = new Map<string, GameResult>();
-      (json.results ?? []).forEach((r) => newMap.set(r.game_id, r));
-      setResults(newMap);
-      setLastUpdated(new Date());
-
-      // APIからの warning（テーブル未作成など）を表示
-      if (json.warning) setScoresWarning(json.warning);
-
-    } catch (e) {
-      console.error('[scores] 取得エラー:', e);
-      setScoresWarning('スコアデータの取得に失敗しました。ネットワークを確認してください。');
-    } finally {
-      setScoresLoading(false);
-    }
-  }, []);
-
-  // 月が変わったらスコア再取得
-  useEffect(() => {
-    if (!loading) fetchScores(selectedYear, selectedMonth);
-  }, [selectedYear, selectedMonth, loading, fetchScores]);
-
-  // ライブゲームがある場合は自動ポーリング
-  useEffect(() => {
-    const hasLive = Array.from(results.values()).some((r) => r.status === 'in_progress');
-    if (!hasLive) return;
-
-    const timer = setInterval(() => {
-      fetchScores(selectedYear, selectedMonth);
-    }, LIVE_POLL_INTERVAL);
-
-    return () => clearInterval(timer);
-  }, [results, selectedYear, selectedMonth, fetchScores]);
 
   // ── 月一覧 ───────────────────────────────────────────────
   const availableMonths = (() => {
@@ -973,36 +643,6 @@ export default function HomePage() {
 
   const handleGameClick  = useCallback((game: Game) => setSelectedGame(game), []);
   const handleModalClose = useCallback(() => setSelectedGame(null), []);
-  const handleRefresh    = useCallback(() => fetchScores(selectedYear, selectedMonth), [fetchScores, selectedYear, selectedMonth]);
-
-  // 管理者向け：手動スクレイピング更新
-  const [isUpdating, setIsUpdating] = useState(false);
-  const handleAdminUpdate = async () => {
-    const pwd = window.prompt('管理者パスワードを入力してください（.env.local の REFRESH_SECRET）:');
-    if (!pwd) return;
-    setIsUpdating(true);
-    try {
-      const res = await fetch('/api/scores/refresh', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-refresh-secret': pwd,
-        },
-        body: JSON.stringify({ year: selectedYear, month: selectedMonth }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        alert(`更新失敗: ${data.error || 'パスワードが違うか、エラーが発生しました。'}`);
-      } else {
-        alert(`✅ 更新完了！\n${data.updated}件の試合結果をデータベースに保存しました。\n(取得: ${data.scraped}件)`);
-        handleRefresh(); // 画面を再読み込み
-      }
-    } catch (e) {
-      alert(`通信エラーが発生しました: ${String(e)}`);
-    } finally {
-      setIsUpdating(false);
-    }
-  };
 
   return (
     <div className="min-h-dvh bg-gradient-to-b from-yellow-50/70 via-white to-slate-50">
@@ -1014,20 +654,9 @@ export default function HomePage() {
               <h1 className="text-base sm:text-lg md:text-xl font-black text-neutral-950 leading-tight">
                 ⚾ TIGERS TICKET NAVI
               </h1>
-              <div className="flex items-center gap-2">
-                <p className="text-[10px] md:text-xs font-semibold text-neutral-800 tracking-wide">
-                  阪神タイガース 試合日程・チケット＆スコア速報
-                </p>
-                <button
-                  onClick={handleAdminUpdate}
-                  disabled={isUpdating}
-                  className="p-1 sm:px-2 sm:py-0.5 text-[10px] font-bold text-yellow-800 bg-yellow-300/80 hover:bg-yellow-200 rounded flex items-center gap-1 transition-colors disabled:opacity-50"
-                  title="管理者専用: データをスクレイピングして強制更新します"
-                >
-                  {isUpdating ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Lock className="w-3 h-3" />}
-                  <span className="hidden sm:inline">{isUpdating ? '更新中' : '管理者更新'}</span>
-                </button>
-              </div>
+              <p className="text-[10px] md:text-xs font-semibold text-neutral-800 tracking-wide">
+                阪神タイガース 試合日程・チケット＆遠征ナビ
+              </p>
             </div>
           </div>
 
@@ -1069,42 +698,15 @@ export default function HomePage() {
           </div>
         )}
 
-        {/* スコア取得の非致命的警告（テーブル未作成・接続失敗など） */}
-        {scoresWarning && (
-          <div className="mb-4 flex items-start gap-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-800 ring-1 ring-amber-200">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-500" />
-            <div className="flex-1 min-w-0">
-              <p className="font-bold mb-0.5 text-xs">スコア未取得</p>
-              <p className="text-xs leading-relaxed whitespace-pre-line">{scoresWarning}</p>
-            </div>
-            <button
-              onClick={() => setScoresWarning(null)}
-              className="shrink-0 text-amber-400 hover:text-amber-600 transition-colors"
-              aria-label="閉じる"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        )}
-
-        {/* 月ナビゲーション + スコア更新ボタン (スマホ:縦並び / PC:横並び) */}
+        {/* 月ナビゲーション */}
         {!loading && availableMonths.length > 0 && (
-          <div className="mb-4 md:mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white/70 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 shadow-xs">
-            <div className="overflow-hidden">
-              <MonthTabs
-                availableMonths={availableMonths}
-                selectedYear={selectedYear}
-                selectedMonth={selectedMonth}
-                onChange={handleMonthChange}
-              />
-            </div>
-            <div className="flex justify-end shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-100">
-              <RefreshButton
-                onRefresh={handleRefresh}
-                loading={scoresLoading}
-                lastUpdated={lastUpdated}
-              />
-            </div>
+          <div className="mb-4 md:mb-6 bg-white/70 backdrop-blur-xs p-2.5 sm:p-3 rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+            <MonthTabs
+              availableMonths={availableMonths}
+              selectedYear={selectedYear}
+              selectedMonth={selectedMonth}
+              onChange={handleMonthChange}
+            />
           </div>
         )}
 
@@ -1153,7 +755,6 @@ export default function HomePage() {
           <div className="rounded-2xl bg-white shadow-sm border border-slate-200 p-2 sm:p-4 md:p-6 transition-all">
             <CalendarView
               games={monthGames}
-              results={results}
               year={selectedYear}
               month={selectedMonth}
               onGameClick={handleGameClick}
@@ -1171,7 +772,6 @@ export default function HomePage() {
                   <GameCard
                     key={game.id}
                     game={game}
-                    result={results.get(game.id)}
                     onClick={() => handleGameClick(game)}
                   />
                 ))}
@@ -1210,7 +810,6 @@ export default function HomePage() {
       {/* 試合詳細モーダル */}
       <GameModal
         game={selectedGame}
-        result={selectedGame ? results.get(selectedGame.id) : undefined}
         onClose={handleModalClose}
       />
     </div>
