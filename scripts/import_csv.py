@@ -132,13 +132,53 @@ def normalize_time(raw: str, default: str = "18:00:00") -> str:
     return f"{h:02d}:{mi:02d}:{sec:02d}"
 
 
+TEAM_KEYWORDS: list[tuple[str, str]] = [
+    ("阪神", "T"), ("タイガース", "T"),
+    ("巨人", "G"), ("ジャイアンツ", "G"), ("読売", "G"),
+    ("中日", "D"), ("ドラゴンズ", "D"),
+    ("dena", "DB"), ("横浜", "DB"), ("ベイスターズ", "DB"),
+    ("ヤクルト", "S"), ("スワローズ", "S"),
+    ("広島", "C"), ("カープ", "C"),
+    ("西武", "L"), ("ライオンズ", "L"),
+    ("ソフトバンク", "H"), ("ホークス", "H"),
+    ("楽天", "E"), ("イーグルス", "E"),
+    ("日本ハム", "F"), ("日ハム", "F"), ("ファイターズ", "F"),
+    ("ロッテ", "M"), ("マリーンズ", "M"),
+    ("オリックス", "Bu"), ("バファローズ", "Bu"),
+    ("未定", "TBD"), ("勝者", "TBD"), ("tbd", "TBD"),
+]
+
+STADIUM_KEYWORDS: list[tuple[str, str]] = [
+    ("甲子園", "koshien"), ("koshien", "koshien"),
+    ("京セラ", "kyosera"), ("kyocera", "kyosera"), ("kyosera", "kyosera"),
+    ("東京ドーム", "tokyo"), ("東京d", "tokyo"), ("tokyo", "tokyo"),
+    ("神宮", "jingu"), ("jingu", "jingu"),
+    ("横浜", "yokohama"), ("ハマスタ", "yokohama"), ("yokohama", "yokohama"),
+    ("マツダ", "mazda"), ("zoom", "mazda"), ("mazda", "mazda"),
+    ("バンテリン", "nagoya"), ("ナゴヤドーム", "nagoya"), ("nagoya", "nagoya"),
+    ("zozo", "zozo"), ("マリン", "zozo"),
+    ("paypay", "paypayd"), ("ペイペイ", "paypayd"), ("福岡ドーム", "paypayd"),
+    ("楽天モバイル", "rakuten"), ("楽天生命", "rakuten"), ("楽天m", "rakuten"), ("宮城球場", "rakuten"),
+    ("エスコン", "escon"), ("escon", "escon"),
+    ("ベルーナ", "seibu"), ("西武ドーム", "seibu"), ("belluna", "seibu"),
+]
+
+
+def _compact(s: str) -> str:
+    """全角・半角スペースと中黒を除去して小文字化する"""
+    return re.sub(r"[\s　・]+", "", s).lower()
+
+
 def resolve_team(raw: str) -> str:
     key = raw.strip()
     if key in TEAM_MAP:
         return TEAM_MAP[key]
-    low = key.lower()
+    low = _compact(key)
     for k, v in TEAM_MAP.items():
-        if k.lower() == low:
+        if _compact(k) == low:
+            return v
+    for kw, v in TEAM_KEYWORDS:
+        if kw in low:
             return v
     raise ValueError(f"未知の球団名です: '{raw}'")
 
@@ -147,9 +187,12 @@ def resolve_stadium(raw: str) -> str:
     key = raw.strip()
     if key in STADIUM_MAP:
         return STADIUM_MAP[key]
-    low = key.lower()
+    low = _compact(key)
     for k, v in STADIUM_MAP.items():
-        if k.lower() == low:
+        if _compact(k) == low:
+            return v
+    for kw, v in STADIUM_KEYWORDS:
+        if kw in low:
             return v
     raise ValueError(f"未知の球場名です: '{raw}' (地方球場の場合は stadiums テーブルへの追加が必要です)")
 
