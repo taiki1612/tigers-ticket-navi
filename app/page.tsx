@@ -160,7 +160,7 @@ function CalendarLegend() {
         <span className="inline-flex items-center gap-1.5 font-bold text-neutral-800">
           <span
             className="inline-block h-3.5 w-3.5 rounded-sm border border-yellow-300"
-            style={{ backgroundColor: '#FEFCE8', borderLeft: '3px solid #FFE100' }}
+            style={{ backgroundColor: '#FEFCE8', borderLeft: '3px solid #FFE201' }}
           />
           HOME（阪神主催）
         </span>
@@ -421,7 +421,7 @@ function GameCard({
             isMuted
               ? 'bg-slate-100 text-slate-400 font-medium'
               : game.is_home
-                ? 'bg-[#FFE100] text-neutral-950 font-black'
+                ? 'bg-[#FFE201] text-neutral-950 font-black'
                 : 'bg-slate-100 text-neutral-800 font-black'
           }`}
         >
@@ -560,7 +560,7 @@ function CalendarView({
               <div className="flex items-start justify-between gap-1 w-full mb-1">
                 <span className={`text-[11px] md:text-xs font-bold leading-none shrink-0 ${
                   isToday
-                    ? 'flex h-5 w-5 md:h-6 md:w-6 items-center justify-center rounded-full bg-[#FFE100] text-neutral-950 font-black shadow-xs'
+                    ? 'flex h-5 w-5 md:h-6 md:w-6 items-center justify-center rounded-full bg-[#FFE201] text-neutral-950 font-black shadow-xs'
                     : isDayMuted
                       ? 'text-slate-400 font-medium'
                       : isSun ? 'text-rose-500'
@@ -784,7 +784,7 @@ export default function HomePage() {
           <div className="flex items-center gap-2.5 min-w-0">
             <span
               className="shrink-0 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg text-base md:text-lg shadow-xs border border-yellow-300/80"
-              style={{ backgroundColor: '#FFE100' }}
+              style={{ backgroundColor: '#FFE201' }}
               aria-hidden="true"
             >
               ⚾

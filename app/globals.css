@@ -1,8 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --tigers-yellow: #FFE000;
+  --tigers-yellow: #FFE201;
   --tigers-black: #1a1a1a;
+
+  /* セ・リーグ */
+  --team-giants: #F97709;
+  --team-tigers: #FFE201;
+  --team-carp: #FF0000;
+  --team-dragons: #1EB2E9;
+  --team-baystars: #003F8E;
+  --team-swallows: #98C145;
+
+  /* パ・リーグ */
+  --team-hawks: #FCC700;
+  --team-buffaloes: #A47B01;
+  --team-fighters: #01609A;
+  --team-marines: #F2E329;
+  --team-lions: #051E46;
+  --team-eagles: #870010;
 }
 
 /* ネイティブ <dialog> のデフォルトスタイルリセット */
