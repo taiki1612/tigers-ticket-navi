@@ -110,9 +110,9 @@ def pick(row: dict[str, str], candidates: list[str]) -> str:
 
 
 def normalize_date(raw: str) -> str:
-    """'2027/3/26' や '2027年3月26日' 等を 'YYYY-MM-DD' に変換"""
+    """'2027-03-26' / '2027/3/26' / '2027年3月26日(金)' 等を 'YYYY-MM-DD' に変換"""
     s = raw.strip()
-    m = re.match(r"^(\d{4})[/-年](\d{1,2})[/-月](\d{1,2})日?$", s)
+    m = re.match(r"^(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})日?(?:\s*[（(][日月火水木金土祝・]+[）)])?$", s)
     if not m:
         raise ValueError(f"日付形式が不正です: '{raw}' (例: 2027-03-26)")
     y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
