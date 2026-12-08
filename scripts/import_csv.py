@@ -161,6 +161,22 @@ STADIUM_KEYWORDS: list[tuple[str, str]] = [
     ("楽天モバイル", "rakuten"), ("楽天生命", "rakuten"), ("楽天m", "rakuten"), ("宮城球場", "rakuten"),
     ("エスコン", "escon"), ("escon", "escon"),
     ("ベルーナ", "seibu"), ("西武ドーム", "seibu"), ("belluna", "seibu"),
+    # 地方球場
+    ("倉敷", "kurashiki"), ("マスカット", "kurashiki"), ("kurashiki", "kurashiki"),
+    ("ほっともっと", "kobe"), ("神戸", "kobe"), ("kobe", "kobe"),
+    ("沖縄", "okinawa"), ("セルラー", "okinawa"), ("那覇", "okinawa"),
+    ("静岡", "shizuoka"), ("草薙", "shizuoka"),
+    ("松山", "matsuyama"), ("坊っちゃん", "matsuyama"),
+    ("新潟", "niigata"), ("ecoスタジアム", "niigata"),
+    ("秋田", "akita"), ("こまち", "akita"),
+    ("岐阜", "gifu"), ("長良川", "gifu"),
+    ("富山", "toyama"), ("アルペン", "toyama"),
+    ("金沢", "kanazawa"), ("石川", "kanazawa"),
+    ("福島", "fukushima"), ("あづま", "fukushima"),
+    ("長野", "nagano"),
+    ("鹿児島", "kagoshima"), ("平和リース", "kagoshima"), ("鴨池", "kagoshima"),
+    ("宮崎", "miyazaki"), ("サンマリン", "miyazaki"),
+    ("北九州", "kitakyushu"),
 ]
 
 

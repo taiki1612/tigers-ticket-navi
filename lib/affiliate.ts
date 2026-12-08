@@ -108,6 +108,48 @@ export const STADIUM_HOTEL_MAP: Record<string, StadiumHotelConfig> = {
     areaText: '所沢・池袋周辺',
     isVisitorRecommend: true,
   },
+  kurashiki: {
+    stadiumId: 'kurashiki',
+    stadiumName: '倉敷マスカットスタジアム',
+    searchKeyword: '倉敷駅',
+    areaText: '倉敷駅・中庄・岡山周辺',
+    isVisitorRecommend: true,
+  },
+  kobe: {
+    stadiumId: 'kobe',
+    stadiumName: 'ほっともっとフィールド神戸',
+    searchKeyword: '三宮・神戸',
+    areaText: '総合運動公園・三宮・新長田周辺',
+    isVisitorRecommend: false,
+  },
+  okinawa: {
+    stadiumId: 'okinawa',
+    stadiumName: '沖縄セルラースタジアム那覇',
+    searchKeyword: '那覇・国際通り',
+    areaText: '奥武山公園・旭橋・那覇市街',
+    isVisitorRecommend: true,
+  },
+  shizuoka: {
+    stadiumId: 'shizuoka',
+    stadiumName: '静岡草薙球場',
+    searchKeyword: '静岡駅',
+    areaText: '草薙・静岡駅・清水周辺',
+    isVisitorRecommend: true,
+  },
+  matsuyama: {
+    stadiumId: 'matsuyama',
+    stadiumName: '松山坊っちゃんスタジアム',
+    searchKeyword: '松山市駅・道後温泉',
+    areaText: '市坪・松山市駅・道後周辺',
+    isVisitorRecommend: true,
+  },
+  niigata: {
+    stadiumId: 'niigata',
+    stadiumName: 'HARD OFF ECOスタジアム新潟',
+    searchKeyword: '新潟駅',
+    areaText: '新潟駅・万代・鳥屋野潟周辺',
+    isVisitorRecommend: true,
+  },
 };
 
 /**
