@@ -321,8 +321,11 @@ def parse_sales(
         if not title or not date_raw:
             raise ValueError(f"{csv_path.name} {idx}行目: 発売タイトルと発売開始日は必須です")
 
-        date_str = normalize_date(date_raw)
-        time_str = normalize_time(time_raw, default="10:00:00")
+        try:
+            date_str = normalize_date(date_raw)
+            time_str = normalize_time(time_raw, default="10:00:00")
+        except ValueError as e:
+            raise ValueError(f"{csv_path.name} {idx}行目 (発売開始日='{date_raw}', 発売開始時刻='{time_raw}'): {e} ※列のカンマがズレていないか確認してください") from e
         if not sale_id:
             sale_id = title_to_id.get(title) or make_sale_id(date_str, title)
 
@@ -334,8 +337,11 @@ def parse_sales(
         title_to_id[title] = sale_id
 
         # いずれかの対象条件が指定されていれば自動紐付けルールを作成
-        date_from = normalize_date(from_raw) if from_raw else None
-        date_to = normalize_date(to_raw) if to_raw else None
+        try:
+            date_from = normalize_date(from_raw) if from_raw else None
+            date_to = normalize_date(to_raw) if to_raw else None
+        except ValueError as e:
+            raise ValueError(f"{csv_path.name} {idx}行目 (対象開始日='{from_raw}', 対象終了日='{to_raw}'): {e}") from e
         home_ids = [resolve_team(t) for t in _split_multi(home_raw)]
         stadium_ids = [resolve_stadium(s) for s in _split_multi(stadium_raw)]
 
