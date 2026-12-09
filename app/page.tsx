@@ -326,14 +326,22 @@ function GameModal({
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition-all ${
+                  style={
                     link.isPrimary
-                      ? 'bg-yellow-400 text-neutral-950 hover:bg-yellow-300 shadow-sm font-bold'
-                      : 'bg-neutral-800 text-slate-200 hover:bg-neutral-700 border border-neutral-700'
+                      ? {
+                          backgroundColor: hostTheme.badgeBg,
+                          color: hostTheme.badgeText,
+                        }
+                      : undefined
+                  }
+                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-all ${
+                    link.isPrimary
+                      ? 'font-black shadow-sm border border-white/15 hover:opacity-90 active:scale-[0.99]'
+                      : 'font-semibold bg-neutral-800 text-slate-200 hover:bg-neutral-700 border border-neutral-700'
                   }`}
                 >
                   <span>{link.label}</span>
-                  <ExternalLink className="h-4 w-4 opacity-70" />
+                  <ExternalLink className="h-4 w-4 opacity-75" />
                 </a>
               ))}
             </div>
