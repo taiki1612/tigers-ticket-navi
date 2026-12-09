@@ -101,8 +101,8 @@ function MiniTicketStatus({ sale }: { sale: TicketSale | null }) {
   const saleDate = new Date(sale.sale_date);
   if (now >= saleDate) {
     return (
-      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 truncate">
-        <Ticket className="h-2.5 w-2.5 shrink-0" />
+      <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 truncate">
+        <Ticket className="h-3 w-3 shrink-0" />
         <span className="truncate">発売中</span>
       </span>
     );
@@ -110,8 +110,8 @@ function MiniTicketStatus({ sale }: { sale: TicketSale | null }) {
   const m = saleDate.getMonth() + 1;
   const d = saleDate.getDate();
   return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 truncate">
-      <Clock className="h-2.5 w-2.5 shrink-0 text-amber-500" />
+    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-600 truncate">
+      <Clock className="h-3 w-3 shrink-0 text-amber-500" />
       <span className="truncate">発売前 {m}/{d}〜</span>
     </span>
   );
@@ -134,7 +134,7 @@ function HostStadiumBadge({
   return (
     <span
       className={`inline-flex items-center gap-1 rounded-md font-black leading-none tracking-tight max-w-full ${
-        compact ? 'px-1.5 py-0.5 text-[9px]' : 'px-2 py-1 text-[10px]'
+        compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-1 text-xs'
       }`}
       style={{
         backgroundColor: hostTheme.badgeBg,
@@ -154,7 +154,7 @@ function HostStadiumBadge({
 
 function CalendarLegend() {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-y-2 gap-x-4 px-1 pb-3 mb-3 border-b border-slate-100 text-[11px] text-slate-600">
+    <div className="flex flex-wrap items-center justify-between gap-y-1.5 gap-x-3 px-1 pb-2 mb-2 border-b border-slate-100 text-[11px] text-slate-600">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         {/* HOME */}
         <span className="inline-flex items-center gap-1.5 font-bold text-neutral-800">
@@ -406,7 +406,7 @@ function GameCard({
     <button
       onClick={onClick}
       style={!isMuted ? { borderLeftColor: hostTheme.primary } : undefined}
-      className={`w-full text-left rounded-2xl border p-4 shadow-xs hover:shadow-md transition-all active:scale-[0.98] group ${
+      className={`w-full text-left rounded-xl border p-2.5 sm:p-3 shadow-xs hover:shadow-md transition-all active:scale-[0.98] group ${
         isMuted
           ? 'bg-slate-50/70 border-slate-200/60 opacity-50 hover:opacity-80'
           : game.is_home
@@ -414,10 +414,10 @@ function GameCard({
             : 'bg-white border-slate-200/90 border-l-4 hover:border-slate-300'
       }`}
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5 sm:gap-3">
         {/* 日付 */}
         <div
-          className={`shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center ${
+          className={`shrink-0 w-12 h-12 rounded-lg flex flex-col items-center justify-center ${
             isMuted
               ? 'bg-slate-100 text-slate-400 font-medium'
               : game.is_home
@@ -425,33 +425,33 @@ function GameCard({
                 : 'bg-slate-100 text-neutral-800 font-black'
           }`}
         >
-          <span className="text-lg leading-none">{game.game_date.split('-')[2]}</span>
-          <span className="text-[10px] leading-none mt-0.5">
+          <span className="text-xl leading-none">{game.game_date.split('-')[2]}</span>
+          <span className="text-[11px] leading-none mt-0.5">
             {MONTHS[Number(game.game_date.split('-')[1]) - 1]}
           </span>
         </div>
 
         {/* 試合情報 */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1 flex-wrap">
+          <div className="flex items-center gap-2 mb-0.5 flex-wrap">
             {!isMuted && <HostStadiumBadge game={game} compact />}
-            <span className={`text-base truncate ${isMuted ? 'text-slate-500 font-bold' : 'text-neutral-900 font-black'}`}>
+            <span className={`text-base sm:text-lg truncate ${isMuted ? 'text-slate-500 font-bold' : 'text-neutral-900 font-black'}`}>
               vs {game.opponent.short_name}
             </span>
           </div>
-          <div className="flex items-center gap-3 text-xs text-slate-500">
+          <div className="flex items-center gap-3 text-xs sm:text-sm text-slate-600 font-medium">
             <span className="flex items-center gap-1">
-              <MapPin className="h-3 w-3" />
+              <MapPin className="h-3.5 w-3.5 text-slate-400" />
               {game.stadium.short_name}
             </span>
             <span className="flex items-center gap-1">
-              <Clock className="h-3 w-3" />
+              <Clock className="h-3.5 w-3.5 text-slate-400" />
               {game.game_time}〜
             </span>
-            {isMuted && <span className="text-[11px] text-slate-400">日程終了</span>}
+            {isMuted && <span className="text-xs text-slate-400">日程終了</span>}
           </div>
           {!isMuted && game.ticket_sale && (
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
               <TicketBadge sale={game.ticket_sale} />
             </div>
           )}
@@ -501,9 +501,9 @@ function CalendarView({
   return (
     <div className="select-none">
       {/* 曜日ヘッダー */}
-      <div className="grid grid-cols-7 mb-1 md:mb-2 border-b border-slate-100 pb-1">
+      <div className="grid grid-cols-7 mb-1 border-b border-slate-100 pb-0.5">
         {WEEKDAYS.map((wd, i) => (
-          <div key={wd} className={`text-center text-xs md:text-sm font-bold py-1.5 md:py-2.5 ${
+          <div key={wd} className={`text-center text-xs md:text-sm font-bold py-1 md:py-1.5 ${
             i === 0 ? 'text-rose-500' : i === 6 ? 'text-blue-500' : 'text-slate-600'
           }`}>
             {wd}
@@ -512,9 +512,9 @@ function CalendarView({
       </div>
 
       {/* グリッド */}
-      <div className="grid grid-cols-7 gap-1 md:gap-2">
+      <div className="grid grid-cols-7 gap-1 md:gap-1.5">
         {cells.map((day, idx) => {
-          if (day === null) return <div key={`empty-${idx}`} className="min-h-[4rem] md:min-h-[7.25rem] bg-slate-50/40 rounded-lg md:rounded-xl border border-slate-100/60" />;
+          if (day === null) return <div key={`empty-${idx}`} className="min-h-[3.5rem] md:min-h-[5.5rem] bg-slate-50/40 rounded-lg border border-slate-100/60" />;
 
           const dateStr  = `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
           const dayGames = gamesByDate.get(dateStr) ?? [];
@@ -548,7 +548,7 @@ function CalendarView({
               disabled={dayGames.length === 0}
               style={leftAccentStyle}
               className={`
-                relative flex flex-col items-stretch justify-between rounded-lg md:rounded-xl p-1 sm:p-1.5 md:p-2.5 min-h-[4rem] md:min-h-[7.25rem]
+                relative flex flex-col items-stretch justify-start gap-1.5 rounded-lg p-1 sm:p-1.5 min-h-[3.5rem] md:min-h-[5.5rem]
                 border transition-all text-left overflow-hidden
                 ${dayGames.length > 0 ? 'cursor-pointer active:scale-[0.98]' : 'cursor-default'}
                 ${isToday ? 'ring-2 ring-neutral-900 ring-offset-1 z-10' : ''}
@@ -557,8 +557,8 @@ function CalendarView({
               aria-label={primaryGame ? `${dateStr} ${primaryGame.opponent.name}戦` : undefined}
             >
               {/* 上段：日付番号 + HOME/AWAY球場バッジ（PC表示） */}
-              <div className="flex items-start justify-between gap-1 w-full mb-1">
-                <span className={`text-[11px] md:text-xs font-bold leading-none shrink-0 ${
+              <div className="flex items-center justify-between gap-1 w-full">
+                <span className={`text-xs md:text-sm font-bold leading-none shrink-0 ${
                   isToday
                     ? 'flex h-5 w-5 md:h-6 md:w-6 items-center justify-center rounded-full bg-[#FFE201] text-neutral-950 font-black shadow-xs'
                     : isDayMuted
@@ -572,7 +572,7 @@ function CalendarView({
 
                 {/* PC表示：主催球団カラー連動の HOME|甲子園 / AWAY|神宮 バッジ */}
                 {primaryGame && !isDayMuted && (
-                  <span className="hidden md:inline-flex max-w-[78%]">
+                  <span className="hidden md:inline-flex max-w-[80%]">
                     <HostStadiumBadge game={primaryGame} compact />
                   </span>
                 )}
@@ -580,18 +580,18 @@ function CalendarView({
 
               {/* 中・下段：試合情報 */}
               {dayGames.length > 0 && (
-                <div className="w-full space-y-1 mt-auto">
+                <div className="w-full space-y-1">
                   {dayGames.slice(0, 2).map((g) => {
                     const isMuted = isPastGame(g, todayStr);
                     const gHostTheme = getTeamTheme(g.home_team.id);
 
                     return (
                       <div key={g.id} className="w-full">
-                        {/* スマホ表示（超コンパクト） */}
+                        {/* スマホ表示（コンパクト＋文字大きめ） */}
                         <div className="md:hidden flex flex-col gap-0.5">
                           {!isMuted && (
                             <span
-                              className="inline-block w-fit rounded px-1 py-[1px] text-[8px] font-black leading-none"
+                              className="inline-block w-fit rounded px-1 py-[1px] text-[9px] font-black leading-none"
                               style={{
                                 backgroundColor: gHostTheme.badgeBg,
                                 color: gHostTheme.badgeText,
@@ -600,36 +600,36 @@ function CalendarView({
                               {g.is_home ? 'H' : 'A'}
                             </span>
                           )}
-                          <span className={`text-[10px] leading-tight truncate ${
+                          <span className={`text-[11px] leading-tight truncate ${
                             isMuted ? 'text-slate-400 font-medium' : 'text-neutral-900 font-black'
                           }`}>
                             {g.opponent.short_name.slice(0, 4)}
                           </span>
                         </div>
 
-                        {/* PC表示（添付デザイン準拠：対戦相手 + 時間 + チケット状態） */}
+                        {/* PC表示（視認性アップ：大きめ対戦相手 + 時間 + チケット状態） */}
                         <div className="hidden md:block space-y-0.5">
-                          <div className="flex items-baseline gap-1 min-w-0">
-                            <span className={`text-xs truncate ${
+                          <div className="flex items-baseline justify-between gap-1 min-w-0">
+                            <span className={`text-sm leading-tight truncate ${
                               isMuted ? 'text-slate-500 font-semibold' : 'text-neutral-900 font-black'
                             }`}>
                               vs {g.opponent.short_name}
                             </span>
                             {!isMuted && (
-                              <span className="text-[10px] font-semibold text-slate-500 shrink-0">
-                                ({g.game_time})
+                              <span className="text-xs font-bold text-slate-600 shrink-0">
+                                {g.game_time}
                               </span>
                             )}
                           </div>
 
                           {isMuted ? (
-                            <p className="text-[10px] text-slate-400 font-medium">日程終了</p>
+                            <p className="text-[11px] text-slate-400 font-medium">日程終了</p>
                           ) : g.ticket_sale ? (
-                            <div className="pt-0.5">
+                            <div>
                               <MiniTicketStatus sale={g.ticket_sale} />
                             </div>
                           ) : (
-                            <p className="text-[10px] text-slate-400 truncate">{g.stadium.short_name}</p>
+                            <p className="text-[11px] text-slate-500 font-medium truncate">{g.stadium.short_name}</p>
                           )}
                         </div>
                       </div>
@@ -891,7 +891,7 @@ export default function HomePage() {
 
         {/* カレンダー表示 */}
         {!loading && viewMode === 'calendar' && (
-          <div className="rounded-2xl bg-white shadow-sm border border-slate-200/90 p-2.5 sm:p-4 md:p-6 transition-all">
+          <div className="rounded-2xl bg-white shadow-sm border border-slate-200/90 p-2 sm:p-3 md:p-4 transition-all">
             <CalendarLegend />
             <CalendarView
               games={monthGames}
@@ -907,7 +907,7 @@ export default function HomePage() {
           monthGames.length === 0
             ? <p className="text-center py-16 text-slate-400 text-sm">この月の試合はありません</p>
             : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 md:gap-2.5">
                 {monthGames.map((game) => (
                   <GameCard
                     key={game.id}
