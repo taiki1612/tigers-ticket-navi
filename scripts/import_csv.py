@@ -253,6 +253,29 @@ class SupabaseRest:
         rows = self._request("GET", "/ticket_sales?select=id,title")
         return {r["title"]: r["id"] for r in (rows or [])}
 
+    def fetch_all_games(self) -> list[dict[str, Any]]:
+        """既存の games 一覧を取得（自動紐付け判定用）"""
+        rows = self._request(
+            "GET",
+            "/games?select=id,game_date,home_team_id,visitor_team_id,stadium_id,sale_id&order=game_date.asc",
+        )
+        return rows or []
+
+    def update_game_sale_ids(self, game_ids: list[str], sale_id: str) -> None:
+        """指定した試合ID群の sale_id を一括更新する"""
+        if not game_ids:
+            return
+        # URL長制限を避けるため50件ずつバッチ更新
+        for i in range(0, len(game_ids), 50):
+            chunk = game_ids[i : i + 50]
+            id_list = ",".join(chunk)
+            self._request(
+                "PATCH",
+                f"/games?id=in.({id_list})",
+                body={"sale_id": sale_id},
+                headers={"Prefer": "return=minimal"},
+            )
+
     def upsert(self, table: str, records: list[dict[str, Any]]) -> None:
         if not records:
             return
@@ -268,16 +291,32 @@ class SupabaseRest:
 # メイン処理
 # ============================================================
 
-def parse_sales(csv_path: Path, existing_sales: dict[str, str]) -> tuple[list[dict[str, Any]], dict[str, str]]:
+def _split_multi(raw: str) -> list[str]:
+    """カンマ・読点・スラッシュ区切りの複数指定を分割する"""
+    if not raw.strip():
+        return []
+    return [p.strip() for p in re.split(r"[,、/／]+", raw) if p.strip()]
+
+
+def parse_sales(
+    csv_path: Path, existing_sales: dict[str, str]
+) -> tuple[list[dict[str, Any]], dict[str, str], list[dict[str, Any]]]:
     rows = read_csv_rows(csv_path)
     records: list[dict[str, Any]] = []
     title_to_id = dict(existing_sales)
+    match_rules: list[dict[str, Any]] = []
 
     for idx, row in enumerate(rows, start=2):
         title = pick(row, ["発売タイトル(必須)", "発売タイトル", "タイトル", "title"])
         date_raw = pick(row, ["発売開始日(YYYY-MM-DD)", "発売開始日", "発売日", "sale_date"])
         time_raw = pick(row, ["発売開始時刻(HH:MM)", "発売開始時刻", "開始時刻", "時刻"])
         sale_id = pick(row, ["発売ID(任意)", "発売ID", "id"])
+
+        # 対象試合の自動紐付け条件（すべて任意）
+        from_raw = pick(row, ["対象開始日(任意)", "対象開始日(YYYY-MM-DD)", "対象開始日", "開始日", "from", "start_date"])
+        to_raw = pick(row, ["対象終了日(任意)", "対象終了日(YYYY-MM-DD)", "対象終了日", "終了日", "to", "end_date"])
+        home_raw = pick(row, ["対象主催球団(任意)", "対象主催球団", "対象球団", "主催球団", "ホーム球団", "home_team"])
+        stadium_raw = pick(row, ["対象球場(任意)", "対象球場", "対象球場名", "球場名", "球場", "stadium"])
 
         if not title or not date_raw:
             raise ValueError(f"{csv_path.name} {idx}行目: 発売タイトルと発売開始日は必須です")
@@ -294,7 +333,39 @@ def parse_sales(csv_path: Path, existing_sales: dict[str, str]) -> tuple[list[di
         })
         title_to_id[title] = sale_id
 
-    return records, title_to_id
+        # いずれかの対象条件が指定されていれば自動紐付けルールを作成
+        date_from = normalize_date(from_raw) if from_raw else None
+        date_to = normalize_date(to_raw) if to_raw else None
+        home_ids = [resolve_team(t) for t in _split_multi(home_raw)]
+        stadium_ids = [resolve_stadium(s) for s in _split_multi(stadium_raw)]
+
+        if date_from or date_to or home_ids or stadium_ids:
+            match_rules.append({
+                "sale_id": sale_id,
+                "title": title,
+                "date_from": date_from,
+                "date_to": date_to,
+                "home_team_ids": home_ids,
+                "stadium_ids": stadium_ids,
+            })
+
+    return records, title_to_id, match_rules
+
+
+def find_matching_games(rule: dict[str, Any], games: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    matched: list[dict[str, Any]] = []
+    for g in games:
+        g_date = g["game_date"]
+        if rule["date_from"] and g_date < rule["date_from"]:
+            continue
+        if rule["date_to"] and g_date > rule["date_to"]:
+            continue
+        if rule["home_team_ids"] and g["home_team_id"] not in rule["home_team_ids"]:
+            continue
+        if rule["stadium_ids"] and g["stadium_id"] not in rule["stadium_ids"]:
+            continue
+        matched.append(g)
+    return matched
 
 
 def parse_games(csv_path: Path, title_to_id: dict[str, str]) -> list[dict[str, Any]]:
@@ -376,12 +447,13 @@ def main() -> int:
     existing_sales = db.fetch_ticket_sales()
 
     sales_records: list[dict[str, Any]] = []
+    match_rules: list[dict[str, Any]] = []
     if args.sales:
         if not args.sales.exists():
             print(f"❌ ファイルが見つかりません: {args.sales}", file=sys.stderr)
             return 1
-        sales_records, existing_sales = parse_sales(args.sales, existing_sales)
-        print(f"📄 販売日程CSV: {len(sales_records)}件 読み込み完了")
+        sales_records, existing_sales, match_rules = parse_sales(args.sales, existing_sales)
+        print(f"📄 販売日程CSV: {len(sales_records)}件 読み込み完了 (自動紐付けルール: {len(match_rules)}件)")
 
     games_records: list[dict[str, Any]] = []
     if args.games:
@@ -401,6 +473,21 @@ def main() -> int:
             print(json.dumps(games_records[:10], ensure_ascii=False, indent=2))
             if len(games_records) > 10:
                 print(f"... 他 {len(games_records) - 10} 件")
+        if match_rules:
+            # 既存DBの試合＋今回追加予定の試合を合わせてプレビュー判定
+            merged_by_id = {g["id"]: g for g in db.fetch_all_games()}
+            for g in games_records:
+                merged_by_id[g["id"]] = g
+            preview_games = sorted(merged_by_id.values(), key=lambda x: x["game_date"])
+
+            print("\n【自動紐付けプレビュー】")
+            for rule in match_rules:
+                matched = find_matching_games(rule, preview_games)
+                print(f"  🔗 {rule['title']} → {len(matched)}試合に一致")
+                for mg in matched[:5]:
+                    print(f"     - {mg['game_date']} ({mg['home_team_id']} vs {mg['visitor_team_id']} @ {mg['stadium_id']})")
+                if len(matched) > 5:
+                    print(f"     ... 他 {len(matched) - 5} 試合")
         print("✅ ドライラン完了（DBへの書き込みは行っていません）")
         return 0
 
@@ -411,6 +498,17 @@ def main() -> int:
     if games_records:
         db.upsert("games", games_records)
         print(f"✅ games に {len(games_records)}件 を登録/更新しました")
+
+    if match_rules:
+        latest_games = db.fetch_all_games()
+        for rule in match_rules:
+            matched = find_matching_games(rule, latest_games)
+            ids = [mg["id"] for mg in matched]
+            if ids:
+                db.update_game_sale_ids(ids, rule["sale_id"])
+                print(f"🔗 「{rule['title']}」を対象の {len(ids)}試合に自動紐付けしました")
+            else:
+                print(f"⚠ 「{rule['title']}」に一致する試合が見つかりませんでした（条件を確認してください）")
 
     return 0
 
