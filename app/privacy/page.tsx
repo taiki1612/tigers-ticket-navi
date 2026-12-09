@@ -3,8 +3,8 @@ import { ArrowLeft, ShieldCheck, AlertCircle, ExternalLink } from 'lucide-react'
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'プライバシーポリシー・免責事項 | TIGERS TICKET NAVI',
-  description: '当サイト（TIGERS TICKET NAVI）のプライバシーポリシー、免責事項、アフィリエイトプログラムに関するご案内です。',
+  title: 'プライバシーポリシー・免責事項 | 阪神チケットナビ',
+  description: '当サイト（阪神チケットナビ）のプライバシーポリシー、免責事項、アフィリエイトプログラムに関するご案内です。',
 };
 
 export default function PrivacyPage() {
@@ -39,7 +39,7 @@ export default function PrivacyPage() {
                 1. 当サイトについて
               </h2>
               <p>
-                「TIGERS TICKET NAVI」（以下、「当サイト」といいます）は、阪神タイガースのファンに向けた試合日程、チケット発売スケジュール、および球場周辺の遠征・観戦情報をまとめた非公式のファンサイトです。
+                「阪神チケットナビ」（以下、「当サイト」といいます）は、阪神タイガースのファンに向けた試合日程、チケット発売スケジュール、および球場周辺の遠征・観戦情報をまとめた非公式のファンサイトです。
               </p>
               <p className="text-xs text-slate-500 bg-slate-50 p-3 rounded-lg border border-slate-100">
                 ※当サイトは阪神タイガース、日本野球機構（NPB）、各球団および関連企業とは一切関係のない個人運営のWebサイトです。

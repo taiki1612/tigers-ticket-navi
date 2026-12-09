@@ -734,6 +734,13 @@ export default function HomePage() {
   const [selectedYear,   setSelectedYear]   = useState<number>(new Date().getFullYear());
   const [selectedMonth,  setSelectedMonth]  = useState<number>(new Date().getMonth() + 1);
 
+  // スマホ幅（768px未満）で開いたときは初期表示をリスト形式にする
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      setViewMode('list');
+    }
+  }, []);
+
   // ── 試合データ初期取得 ────────────────────────────────────
   useEffect(() => {
     (async () => {
@@ -799,7 +806,7 @@ export default function HomePage() {
             </span>
             <div className="min-w-0">
               <h1 className="text-sm sm:text-base md:text-lg font-black text-neutral-950 leading-tight tracking-tight truncate">
-                TIGERS TICKET NAVI
+                阪神チケットナビ
               </h1>
               <p className="text-[10px] md:text-xs font-medium text-slate-500 tracking-wide truncate">
                 阪神タイガース 試合日程・チケット＆遠征ナビ
