@@ -72,8 +72,23 @@ export interface TicketLink {
   isPrimary?: boolean;
 }
 
-/** ローチケの汎用チケットリンク */
-const LAWSON_TICKET_URL = 'https://l-tike.com/baseball/';
+/** ローチケの球団別チケットリンク（その他・未一致時のデフォルト含む） */
+const DEFAULT_LAWSON_TICKET_URL = 'https://l-tike.com/sports/mevent/?mid=427644';
+
+const TEAM_LAWSON_TICKET_URLS: Record<string, string> = {
+  T:  'https://l-tike.com/sports/mevent/?mid=397869',
+  G:  'https://l-tike.com/sports/mevent/?mid=397143',
+  DB: 'https://l-tike.com/sports/mevent/?mid=397163',
+  C:  'https://l-tike.com/sports/mevent/?mid=397169',
+  S:  'https://l-tike.com/sports/mevent/?mid=395843',
+  D:  'https://l-tike.com/sports/mevent/?mid=395872',
+  H:  'https://l-tike.com/sports/mevent/?mid=398193',
+  F:  'https://l-tike.com/sports/mevent/?mid=395494',
+  M:  'https://l-tike.com/sports/mevent/?mid=395461',
+  E:  'https://l-tike.com/sports/mevent/?mid=392707',
+  Bu: 'https://l-tike.com/sports/mevent/?mid=394553',
+  L:  'https://l-tike.com/sports/mevent/?mid=394606',
+};
 
 /** 球団ごとの公式チケット販売サイト一覧（複数サイト対応） */
 const TEAM_TICKET_SITES: Record<string, Array<{ label: string; url: string; note: string }>> = {
@@ -200,10 +215,10 @@ function buildTicketLinks(game: GameRaw): TicketLink[] {
     });
   }
 
-  // ローソンチケット（共通）
+  // ローソンチケット（主催球団ごとの専用URL、該当なしは「その他」URL）
   links.push({
     label: 'ローチケ',
-    url: LAWSON_TICKET_URL,
+    url: TEAM_LAWSON_TICKET_URLS[hostId] ?? DEFAULT_LAWSON_TICKET_URL,
   });
 
   return links;
