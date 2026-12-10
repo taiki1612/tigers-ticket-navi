@@ -279,10 +279,12 @@ class SupabaseRest:
     def upsert(self, table: str, records: list[dict[str, Any]]) -> None:
         if not records:
             return
+        # 同一リクエスト内で同じ id が重複すると PostgreSQL 21000 エラーになるため統合する
+        deduped = list({r["id"]: r for r in records}.values())
         self._request(
             "POST",
             f"/{table}?on_conflict=id",
-            body=records,
+            body=deduped,
             headers={"Prefer": "resolution=merge-duplicates,return=minimal"},
         )
 
@@ -302,7 +304,7 @@ def parse_sales(
     csv_path: Path, existing_sales: dict[str, str]
 ) -> tuple[list[dict[str, Any]], dict[str, str], list[dict[str, Any]]]:
     rows = read_csv_rows(csv_path)
-    records: list[dict[str, Any]] = []
+    records_by_id: dict[str, dict[str, Any]] = {}
     title_to_id = dict(existing_sales)
     match_rules: list[dict[str, Any]] = []
 
@@ -329,11 +331,11 @@ def parse_sales(
         if not sale_id:
             sale_id = title_to_id.get(title) or make_sale_id(date_str, title)
 
-        records.append({
+        records_by_id[sale_id] = {
             "id": sale_id,
             "title": title,
             "sale_date": f"{date_str}T{time_str}+09:00",
-        })
+        }
         title_to_id[title] = sale_id
 
         # いずれかの対象条件が指定されていれば自動紐付けルールを作成
@@ -355,7 +357,7 @@ def parse_sales(
                 "stadium_ids": stadium_ids,
             })
 
-    return records, title_to_id, match_rules
+    return list(records_by_id.values()), title_to_id, match_rules
 
 
 def find_matching_games(rule: dict[str, Any], games: list[dict[str, Any]]) -> list[dict[str, Any]]:
