@@ -393,7 +393,8 @@ def parse_games(csv_path: Path, title_to_id: dict[str, str]) -> list[dict[str, A
             raise ValueError(f"{csv_path.name} {idx}行目: 試合日・ホーム・ビジター・球場名は必須です")
 
         date_str = normalize_date(date_raw)
-        time_str = normalize_time(time_raw, default="18:00:00")
+        # 開始時刻が空欄・未定の場合は 00:00:00（画面上で「未定」表示）として保存する
+        time_str = normalize_time(time_raw, default="00:00:00")
         home_id = resolve_team(home_raw)
         visitor_id = resolve_team(visitor_raw)
         stadium_id = resolve_stadium(stadium_raw)

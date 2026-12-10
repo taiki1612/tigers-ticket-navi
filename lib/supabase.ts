@@ -39,7 +39,7 @@ export interface TicketSale {
 export interface GameRaw {
   id: string;
   game_date: string;
-  game_time: string;
+  game_time: string | null;
   home_team_id: string;
   visitor_team_id: string;
   stadium_id: string;
@@ -54,7 +54,7 @@ export interface GameRaw {
 export interface Game {
   id: string;
   game_date: string;          // "YYYY-MM-DD"
-  game_time: string;          // "HH:MM"
+  game_time: string | null;   // "HH:MM" | null（開始時間未定）
   is_home: boolean;           // 阪神がホームか
   opponent: Team;             // 対戦相手
   home_team: Team;
@@ -141,11 +141,12 @@ export async function fetchGames(): Promise<Game[]> {
   return (data as unknown as GameRaw[]).map((raw) => {
     const isHome = raw.home_team_id === HANSHIN_ID;
     const opponent = isHome ? raw.visitor_team : raw.home_team;
+    const rawTime = raw.game_time ? raw.game_time.slice(0, 5) : null;
 
     return {
       id: raw.id,
       game_date: raw.game_date,
-      game_time: raw.game_time.slice(0, 5), // "HH:MM:SS" → "HH:MM"
+      game_time: rawTime === '00:00' ? null : rawTime, // 00:00 / null は時間未定扱い
       is_home: isHome,
       opponent,
       home_team: raw.home_team,

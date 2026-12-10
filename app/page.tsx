@@ -278,7 +278,7 @@ function GameModal({
             <div className="space-y-3 mb-5">
               <div className="flex items-center gap-2 text-sm text-slate-200">
                 <Clock className="h-4 w-4 text-slate-400 shrink-0" />
-                <span>試合開始 {game.game_time}</span>
+                <span>{game.game_time ? `試合開始 ${game.game_time}` : '試合開始時間 未定'}</span>
               </div>
               <div className="flex items-center gap-2 text-sm text-slate-200">
                 <MapPin className="h-4 w-4 shrink-0" style={{ color: hostTheme.darkAccentText }} />
@@ -454,7 +454,7 @@ function GameCard({
             </span>
             <span className="flex items-center gap-1">
               <Clock className="h-3.5 w-3.5 text-slate-400" />
-              {game.game_time}〜
+              {game.game_time ? `${game.game_time}〜` : '時間未定'}
             </span>
             {isMuted && <span className="text-xs text-slate-400">日程終了</span>}
           </div>
@@ -624,8 +624,10 @@ function CalendarView({
                               vs {g.opponent.short_name}
                             </span>
                             {!isMuted && (
-                              <span className="text-xs font-bold text-slate-600 shrink-0">
-                                {g.game_time}
+                              <span className={`text-xs font-bold shrink-0 ${
+                                g.game_time ? 'text-slate-600' : 'text-slate-400'
+                              }`}>
+                                {g.game_time ?? '未定'}
                               </span>
                             )}
                           </div>
