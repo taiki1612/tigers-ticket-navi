@@ -334,14 +334,21 @@ function GameModal({
                         }
                       : undefined
                   }
-                  className={`flex items-center justify-between rounded-xl px-4 py-3 text-sm transition-all ${
+                  className={`flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm transition-all ${
                     link.isPrimary
                       ? 'font-black shadow-sm border border-white/15 hover:opacity-90 active:scale-[0.99]'
                       : 'font-semibold bg-neutral-800 text-slate-200 hover:bg-neutral-700 border border-neutral-700'
                   }`}
                 >
-                  <span>{link.label}</span>
-                  <ExternalLink className="h-4 w-4 opacity-75" />
+                  <div className="min-w-0 flex-1">
+                    <div className="leading-snug">{link.label}</div>
+                    {link.note && (
+                      <p className="text-[11px] font-medium opacity-80 mt-0.5 leading-snug">
+                        {link.note}
+                      </p>
+                    )}
+                  </div>
+                  <ExternalLink className="h-4 w-4 shrink-0 opacity-75" />
                 </a>
               ))}
             </div>

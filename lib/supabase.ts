@@ -68,38 +68,136 @@ export interface Game {
 export interface TicketLink {
   label: string;
   url: string;
+  note?: string;
   isPrimary?: boolean;
 }
 
-const HANSHIN_ID = 'T';
-
-/** ローチケの汎用チケットリンク（球場等で可変） */
+/** ローチケの汎用チケットリンク */
 const LAWSON_TICKET_URL = 'https://l-tike.com/baseball/';
 
-/** 甲子園チケット公式 */
-const KOSHIEN_TICKET_URL = 'https://hanshin.co.jp/koshientiket/';
+/** 球団ごとの公式チケット販売サイト一覧（複数サイト対応） */
+const TEAM_TICKET_SITES: Record<string, Array<{ label: string; url: string; note: string }>> = {
+  T: [
+    {
+      label: '甲チケ',
+      url: 'https://www.koshien-qr.com/',
+      note: '甲子園球場公式・Tigers iD（無料）またはFC会員で購入・座席選択可',
+    },
+    {
+      label: '虎チケ',
+      url: 'https://toraticket.pia.jp/',
+      note: 'チケットぴあ提携・甲子園および京セラドーム大阪主催試合の一般販売',
+    },
+  ],
+  G: [
+    {
+      label: 'GIANTS OFFICIAL TICKET（案内ページ）',
+      url: 'https://www.giants.jp/ticket/first-team/',
+      note: 'GIANTS ID（無料登録可）でマイページまたはGIANTS APPより購入',
+    },
+  ],
+  DB: [
+    {
+      label: 'ベイチケ',
+      url: 'https://ticketsales.baystars.co.jp/',
+      note: '要DeNAアカウント（無料登録可）',
+    },
+  ],
+  C: [
+    {
+      label: 'カープ公式オンラインチケット',
+      url: 'https://www.carp.co.jp/ticket/regular-season/purchase-online',
+      note: '要Carp ID（無料登録可）',
+    },
+  ],
+  S: [
+    {
+      label: 'スワチケ',
+      url: 'https://ticket.yakult-swallows.co.jp/',
+      note: '一般販売メイン・要スワローズID（無料登録可）',
+    },
+    {
+      label: '特別チケット販売サイト',
+      url: 'https://swallows.pia.jp/',
+      note: 'スペシャルシートや引換券等の販売・要スワローズID（無料登録可）',
+    },
+  ],
+  D: [
+    {
+      label: 'ドラチケ',
+      url: 'https://dragons-ticket.jp/',
+      note: '要ドラゴンズID（無料登録可）またはFC会員番号',
+    },
+    {
+      label: 'ドラチケQUICK',
+      url: 'https://quick.pia.jp/dragons/',
+      note: '一般発売日以降専用・会員登録不要（Apple Pay / Google Pay決済限定）',
+    },
+  ],
+  H: [
+    {
+      label: 'タカチケット',
+      url: 'https://ticket.softbankhawks.co.jp/',
+      note: '要タカポイント会員（無料）またはクラブホークス会員',
+    },
+  ],
+  F: [
+    {
+      label: 'Fチケ',
+      url: 'https://ticket.fighters.co.jp/',
+      note: '要F VILLAGEアカウント（無料）またはFAV会員',
+    },
+  ],
+  M: [
+    {
+      label: 'Mチケットオンライン',
+      url: 'https://m-ticket.marines.co.jp/',
+      note: '要マリーンズID（無料登録可）',
+    },
+  ],
+  E: [
+    {
+      label: 'イーグルスチケット（Eチケ）',
+      url: 'https://eagles.tstar.jp/',
+      note: '楽天公式チケット販売サイト',
+    },
+  ],
+  Bu: [
+    {
+      label: 'オリチケ',
+      url: 'https://buffaloes.cnplayguide.com/',
+      note: '要BsCLUB会員（無料会員可）',
+    },
+  ],
+  L: [
+    {
+      label: 'ライオンズチケット',
+      url: 'https://ticket.seibulions.jp/',
+      note: '西武公式オンラインチケットサイト',
+    },
+  ],
+};
 
 function buildTicketLinks(game: GameRaw): TicketLink[] {
   const links: TicketLink[] = [];
-  const isHome = game.home_team_id === HANSHIN_ID;
+  const hostId = game.home_team_id;
+  const officialSites = TEAM_TICKET_SITES[hostId];
 
-  if (isHome) {
-    // ホーム試合: 甲子園チケット or 京セラ（オリックスとの主催試合）
-    links.push({
-      label: '阪神チケット（公式）',
-      url: KOSHIEN_TICKET_URL,
-      isPrimary: true,
-    });
-  } else {
-    // アウェイ試合: 相手球団チケット
-    const opponentTeam = game.home_team;
-    if (opponentTeam.ticket_url) {
+  if (officialSites && officialSites.length > 0) {
+    officialSites.forEach((site) => {
       links.push({
-        label: `${opponentTeam.ticket_site_name ?? opponentTeam.name}（公式）`,
-        url: opponentTeam.ticket_url,
+        label: site.label,
+        url: site.url,
+        note: site.note,
         isPrimary: true,
       });
-    }
+    });
+  } else if (game.home_team.ticket_url) {
+    links.push({
+      label: game.home_team.ticket_site_name ?? game.home_team.name,
+      url: game.home_team.ticket_url,
+      isPrimary: true,
+    });
   }
 
   // ローソンチケット（共通）
@@ -110,6 +208,8 @@ function buildTicketLinks(game: GameRaw): TicketLink[] {
 
   return links;
 }
+
+const HANSHIN_ID = 'T';
 
 /** Supabaseからすべての試合データを取得して正規化する */
 export async function fetchGames(): Promise<Game[]> {

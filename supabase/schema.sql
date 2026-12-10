@@ -55,18 +55,18 @@ CREATE POLICY "Allow public read for games" ON games FOR SELECT USING (true);
 
 -- 球団データ
 INSERT INTO teams (id, name, short_name, ticket_site_name, ticket_url) VALUES
-  ('T',  '阪神タイガース',       '阪神',        '阪神甲子園チケット', 'https://hanshin.co.jp/koshientiket/'),
-  ('G',  '読売ジャイアンツ',     '巨人',        '読売巨人軍チケット', 'https://www.giants.jp/ticket/'),
-  ('D',  '中日ドラゴンズ',       '中日',        '中日ドラゴンズ公式', 'https://www.chunichi-dragons.co.jp/ticket/'),
-  ('DB', '横浜DeNAベイスターズ', 'DeNA',        '横浜スタジアム',    'https://baystars.co.jp/ticket/'),
-  ('S',  '東京ヤクルトスワローズ','ヤクルト',   '神宮球場チケット',  'https://www.yakult-swallows.co.jp/ticket/'),
-  ('C',  '広島東洋カープ',       '広島',        'カープ公式',        'https://www.carp.co.jp/ticket/'),
-  ('L',  '埼玉西武ライオンズ',   '西武',        '西武ドーム',        'https://www.seibulions.jp/ticket/'),
-  ('H',  '福岡ソフトバンクホークス','ソフトバンク','みずほPayPayドーム','https://www.softbankhawks.co.jp/ticket/'),
-  ('E',  '東北楽天ゴールデンイーグルス','楽天', '楽天モバイルパーク','https://www.rakuteneagles.jp/ticket/'),
-  ('F',  '北海道日本ハムファイターズ','日本ハム','エスコンフィールド','https://www.fighters.co.jp/ticket/'),
-  ('M',  '千葉ロッテマリーンズ', 'ロッテ',      'ZOZOマリン',        'https://www.marines.co.jp/ticket/'),
-  ('Bu', 'オリックス・バファローズ','オリックス','京セラD大阪',      'https://www.buffaloes.co.jp/ticket/')
+  ('T',  '阪神タイガース',       '阪神',        '甲チケ',                                'https://www.koshien-qr.com/'),
+  ('G',  '読売ジャイアンツ',     '巨人',        'GIANTS OFFICIAL TICKET（案内ページ）',  'https://www.giants.jp/ticket/first-team/'),
+  ('D',  '中日ドラゴンズ',       '中日',        'ドラチケ',                              'https://dragons-ticket.jp/'),
+  ('DB', '横浜DeNAベイスターズ', 'DeNA',        'ベイチケ',                              'https://ticketsales.baystars.co.jp/'),
+  ('S',  '東京ヤクルトスワローズ','ヤクルト',   'スワチケ',                              'https://ticket.yakult-swallows.co.jp/'),
+  ('C',  '広島東洋カープ',       '広島',        'カープ公式オンラインチケット',          'https://www.carp.co.jp/ticket/regular-season/purchase-online'),
+  ('L',  '埼玉西武ライオンズ',   '西武',        'ライオンズチケット',                    'https://ticket.seibulions.jp/'),
+  ('H',  '福岡ソフトバンクホークス','ソフトバンク','タカチケット',                       'https://ticket.softbankhawks.co.jp/'),
+  ('E',  '東北楽天ゴールデンイーグルス','楽天', 'イーグルスチケット（Eチケ）',           'https://eagles.tstar.jp/'),
+  ('F',  '北海道日本ハムファイターズ','日本ハム','Fチケ',                                'https://ticket.fighters.co.jp/'),
+  ('M',  '千葉ロッテマリーンズ', 'ロッテ',      'Mチケットオンライン',                   'https://m-ticket.marines.co.jp/'),
+  ('Bu', 'オリックス・バファローズ','オリックス','オリチケ',                             'https://buffaloes.cnplayguide.com/')
 ON CONFLICT (id) DO NOTHING;
 
 -- 球場データ
