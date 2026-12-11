@@ -806,13 +806,13 @@ export default function HomePage() {
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/80 shadow-xs">
         <div className="mx-auto max-w-6xl px-3 sm:px-6 py-3 md:py-3.5 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span
-              className="shrink-0 flex h-8 w-8 md:h-9 md:w-9 items-center justify-center rounded-lg text-base md:text-lg shadow-xs border border-yellow-300/80"
-              style={{ backgroundColor: '#FFE201' }}
-              aria-hidden="true"
-            >
-              ⚾
-            </span>
+            <img
+              src="/icon.png"
+              alt="阪神チケットナビ ロゴ"
+              width={40}
+              height={40}
+              className="shrink-0 h-9 w-9 md:h-10 md:w-10 rounded-lg shadow-xs border border-neutral-800/80 object-cover"
+            />
             <div className="min-w-0">
               <h1 className="text-sm sm:text-base md:text-lg font-black text-neutral-950 leading-tight tracking-tight truncate">
                 阪神チケットナビ
