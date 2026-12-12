@@ -354,9 +354,10 @@ function GameModal({
             </div>
           )}
 
-          {/* 周辺ホテル予約・遠征サポート（楽天トラベル連携） */}
+          {/* 周辺ホテル予約・遠征サポート（楽天トラベル連携・URL設定済みの球場のみ表示） */}
           {(() => {
-            const hotelInfo = getStadiumHotelLink(game.stadium.id, game.stadium.name);
+            const hotelInfo = getStadiumHotelLink(game.stadium.id);
+            if (!hotelInfo) return null;
             return (
               <div className="pt-4 border-t border-neutral-800">
                 <div className="flex items-center justify-between mb-2.5">
@@ -374,7 +375,7 @@ function GameModal({
                 <a
                   href={hotelInfo.url}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="noopener noreferrer sponsored"
                   className="group block w-full rounded-xl border border-neutral-700 bg-neutral-800/60 hover:bg-neutral-800 hover:border-blue-400 p-3.5 transition-all shadow-sm hover:shadow"
                 >
                   <div className="flex items-center justify-between gap-3">

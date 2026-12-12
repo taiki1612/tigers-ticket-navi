@@ -2,197 +2,180 @@
  * lib/affiliate.ts
  *
  * アフィリエイト連携（球場周辺のホテル予約検索など）のURL管理モジュール
- * 後からアフィリエイトIDやASP（A8、もしも、楽天アフィリエイト等）の
- * トラッキングコードに一括で差し替えられるようにURL生成を一元管理します。
+ * 各球場の affiliateUrl に楽天アフィリエイトの専用リンクを設定します。
+ * 未作成の球場は空欄（''）にしておくことで、画面側のホテル検索ボタンが自動で非表示になります。
  */
 
-// ── 設定 ────────────────────────────────────────────────────────
 export const AFFILIATE_CONFIG = {
-  // 楽天アフィリエイトID（例: '12345678.abcdefgh.12345678.abcdefgh'）
-  // 環境変数 NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID があれば優先使用
-  rakutenAffiliateId: process.env.NEXT_PUBLIC_RAKUTEN_AFFILIATE_ID || '',
-
-  // サービス表示名
   hotelServiceName: '楽天トラベル',
 };
 
-// ── 球場ごとの宿泊検索定義 ──────────────────────────────────────
 export interface StadiumHotelConfig {
   stadiumId: string;
   stadiumName: string;
-  searchKeyword: string;
+  /** 楽天アフィリエイトURL（未作成の場合は空欄 ''） */
+  affiliateUrl: string;
   areaText: string;
-  isVisitorRecommend?: boolean; // 遠征として特におすすめか
+  isVisitorRecommend?: boolean;
 }
 
 export const STADIUM_HOTEL_MAP: Record<string, StadiumHotelConfig> = {
+  // ── セ・リーグ本拠地 ＋ 京セラドーム大阪（リンク設定済み） ────────
   koshien: {
     stadiumId: 'koshien',
     stadiumName: '阪神甲子園球場',
-    searchKeyword: '阪神甲子園球場',
+    affiliateUrl:
+      'https://hb.afl.rakuten.co.jp/hgc/5ac1288b.4c900342.5ac1288c.813848ac/?pc=https%3A%2F%2Fsearch.travel.rakuten.co.jp%2Fds%2Fyado%2Fosaka%2FB-low&link_type=hybrid_url&ut=eyJwYWdlIjoidXJsIiwidHlwZSI6Imh5YnJpZF91cmwiLCJjb2wiOjF9',
     areaText: '甲子園・西宮・尼崎・梅田周辺',
   },
   kyosera: {
     stadiumId: 'kyosera',
     stadiumName: '京セラドーム大阪',
-    searchKeyword: '京セラドーム大阪',
+    affiliateUrl:
+      'https://hb.afl.rakuten.co.jp/hgc/5ac1288b.4c900342.5ac1288c.813848ac/?pc=https%3A%2F%2Ftravel.rakuten.co.jp%2Fyado%2Fosaka%2FD.html%3Flid%3Djparea_undated_arealink&link_type=hybrid_url&ut=eyJwYWdlIjoidXJsIiwidHlwZSI6Imh5YnJpZF91cmwiLCJjb2wiOjF9',
     areaText: 'ドーム前・大正・難波・心斎橋周辺',
   },
   tokyo: {
     stadiumId: 'tokyo',
     stadiumName: '東京ドーム',
-    searchKeyword: '東京ドーム',
+    affiliateUrl:
+      'https://hb.afl.rakuten.co.jp/hgc/5ac1288b.4c900342.5ac1288c.813848ac/?pc=https%3A%2F%2Fsearch.travel.rakuten.co.jp%2Fds%2Fyado%2Ftokyo%2Ftokyo-low&link_type=hybrid_url&ut=eyJwYWdlIjoidXJsIiwidHlwZSI6Imh5YnJpZF91cmwiLCJjb2wiOjF9',
     areaText: '水道橋・後楽園・御茶ノ水周辺',
     isVisitorRecommend: true,
   },
   jingu: {
     stadiumId: 'jingu',
     stadiumName: '明治神宮野球場',
-    searchKeyword: '神宮球場',
+    affiliateUrl:
+      'https://hb.afl.rakuten.co.jp/hgc/5ac1288b.4c900342.5ac1288c.813848ac/?pc=https%3A%2F%2Fsearch.travel.rakuten.co.jp%2Fds%2Fyado%2Ftokyo%2Ftokyo-low&link_type=hybrid_url&ut=eyJwYWdlIjoidXJsIiwidHlwZSI6Imh5YnJpZF91cmwiLCJjb2wiOjF9',
     areaText: '外苑前・青山・新宿・渋谷周辺',
     isVisitorRecommend: true,
   },
   yokohama: {
     stadiumId: 'yokohama',
     stadiumName: '横浜スタジアム',
-    searchKeyword: '横浜スタジアム',
+    affiliateUrl:
+      'https://hb.afl.rakuten.co.jp/hgc/5ac1288b.4c900342.5ac1288c.813848ac/?pc=https%3A%2F%2Fsearch.travel.rakuten.co.jp%2Fds%2Fyado%2Fkanagawa%2Fyokohama-low&link_type=hybrid_url&ut=eyJwYWdlIjoidXJsIiwidHlwZSI6Imh5YnJpZF91cmwiLCJjb2wiOjF9',
     areaText: '関内・桜木町・みなとみらい周辺',
     isVisitorRecommend: true,
   },
   mazda: {
     stadiumId: 'mazda',
     stadiumName: 'マツダスタジアム',
-    searchKeyword: 'マツダスタジアム',
+    affiliateUrl:
+      'https://hb.afl.rakuten.co.jp/hgc/5ac1288b.4c900342.5ac1288c.813848ac/?pc=https%3A%2F%2Fsearch.travel.rakuten.co.jp%2Fds%2Fyado%2Fhiroshima%2Fhiroshima-low&link_type=hybrid_url&ut=eyJwYWdlIjoidXJsIiwidHlwZSI6Imh5YnJpZF91cmwiLCJjb2wiOjF9',
     areaText: '広島駅・八丁堀周辺',
     isVisitorRecommend: true,
   },
   nagoya: {
     stadiumId: 'nagoya',
     stadiumName: 'バンテリンドームナゴヤ',
-    searchKeyword: 'バンテリンドーム ナゴヤ',
+    affiliateUrl:
+      'https://hb.afl.rakuten.co.jp/hgc/5ac1288b.4c900342.5ac1288c.813848ac/?pc=https%3A%2F%2Fsearch.travel.rakuten.co.jp%2Fds%2Fyado%2Faichi%2FA-low&link_type=hybrid_url&ut=eyJwYWdlIjoidXJsIiwidHlwZSI6Imh5YnJpZF91cmwiLCJjb2wiOjF9',
     areaText: '大曽根・栄・名古屋駅周辺',
     isVisitorRecommend: true,
   },
+
+  // ── パ・リーグ本拠地（リンク未作成のため空欄） ────────────────────
   zozo: {
     stadiumId: 'zozo',
     stadiumName: 'ZOZOマリンスタジアム',
-    searchKeyword: 'ZOZOマリンスタジアム',
+    affiliateUrl: '',
     areaText: '海浜幕張・幕張本郷周辺',
     isVisitorRecommend: true,
   },
   paypayd: {
     stadiumId: 'paypayd',
     stadiumName: 'みずほPayPayドーム福岡',
-    searchKeyword: 'みずほPayPayドーム',
+    affiliateUrl: '',
     areaText: '天神・博多・百道周辺',
     isVisitorRecommend: true,
   },
   rakuten: {
     stadiumId: 'rakuten',
     stadiumName: '楽天モバイルパーク宮城',
-    searchKeyword: '楽天モバイルパーク宮城',
+    affiliateUrl: '',
     areaText: '仙台駅・宮城野原周辺',
     isVisitorRecommend: true,
   },
   escon: {
     stadiumId: 'escon',
     stadiumName: 'エスコンフィールド北海道',
-    searchKeyword: 'エスコンフィールドHOKKAIDO',
+    affiliateUrl: '',
     areaText: '北広島・新札幌・札幌駅周辺',
     isVisitorRecommend: true,
   },
   seibu: {
     stadiumId: 'seibu',
     stadiumName: 'ベルーナドーム',
-    searchKeyword: 'ベルーナドーム',
+    affiliateUrl: '',
     areaText: '所沢・池袋周辺',
     isVisitorRecommend: true,
   },
+
+  // ── 地方球場（リンク未作成のため空欄） ────────────────────────────
   kurashiki: {
     stadiumId: 'kurashiki',
     stadiumName: '倉敷マスカットスタジアム',
-    searchKeyword: '倉敷駅',
+    affiliateUrl: '',
     areaText: '倉敷駅・中庄・岡山周辺',
     isVisitorRecommend: true,
   },
   kobe: {
     stadiumId: 'kobe',
     stadiumName: 'ほっともっとフィールド神戸',
-    searchKeyword: '三宮・神戸',
+    affiliateUrl: '',
     areaText: '総合運動公園・三宮・新長田周辺',
     isVisitorRecommend: false,
   },
   okinawa: {
     stadiumId: 'okinawa',
     stadiumName: '沖縄セルラースタジアム那覇',
-    searchKeyword: '那覇・国際通り',
+    affiliateUrl: '',
     areaText: '奥武山公園・旭橋・那覇市街',
     isVisitorRecommend: true,
   },
   shizuoka: {
     stadiumId: 'shizuoka',
     stadiumName: '静岡草薙球場',
-    searchKeyword: '静岡駅',
+    affiliateUrl: '',
     areaText: '草薙・静岡駅・清水周辺',
     isVisitorRecommend: true,
   },
   matsuyama: {
     stadiumId: 'matsuyama',
     stadiumName: '松山坊っちゃんスタジアム',
-    searchKeyword: '松山市駅・道後温泉',
+    affiliateUrl: '',
     areaText: '市坪・松山市駅・道後周辺',
     isVisitorRecommend: true,
   },
   niigata: {
     stadiumId: 'niigata',
     stadiumName: 'HARD OFF ECOスタジアム新潟',
-    searchKeyword: '新潟駅',
+    affiliateUrl: '',
     areaText: '新潟駅・万代・鳥屋野潟周辺',
     isVisitorRecommend: true,
   },
 };
 
 /**
- * 楽天アフィリエイト用ラッパーURL生成
- * アフィリエイトIDが設定されている場合はアフィリエイト転送リンクに変換、
- * 未設定の場合は直接楽天トラベルの検索ページを開く。
+ * 球場IDに基づいてホテル予約リンク情報を取得する。
+ * アフィリエイトURLが未設定（空欄）の球場では null を返す。
  */
-export function wrapRakutenAffiliate(rawUrl: string): string {
-  const affId = AFFILIATE_CONFIG.rakutenAffiliateId.trim();
-  if (!affId) {
-    return rawUrl;
-  }
-  // 楽天アフィリエイトの標準リダイレクトURL形式
-  return `https://hb.afl.rakuten.co.jp/hgc/${affId}/?pc=${encodeURIComponent(rawUrl)}`;
-}
-
-/**
- * 球場IDおよび試合日に基づいてホテル検索情報を取得する
- */
-export function getStadiumHotelLink(stadiumId: string, stadiumNameFallback?: string): {
+export function getStadiumHotelLink(stadiumId: string): {
   url: string;
   serviceName: string;
   stadiumName: string;
   areaText: string;
   isVisitorRecommend: boolean;
-} {
-  const config = STADIUM_HOTEL_MAP[stadiumId] || {
-    stadiumId,
-    stadiumName: stadiumNameFallback || '球場',
-    searchKeyword: stadiumNameFallback || '野球場',
-    areaText: '球場周辺',
-    isVisitorRecommend: false,
-  };
-
-  // 楽天トラベルのキーワード空室検索URL
-  const rawSearchUrl = `https://search.travel.rakuten.co.jp/ds/vacant/searchKeyword?f_query=${encodeURIComponent(
-    config.searchKeyword
-  )}`;
-
-  const finalUrl = wrapRakutenAffiliate(rawSearchUrl);
+} | null {
+  const config = STADIUM_HOTEL_MAP[stadiumId];
+  if (!config || !config.affiliateUrl.trim()) {
+    return null;
+  }
 
   return {
-    url: finalUrl,
+    url: config.affiliateUrl.trim(),
     serviceName: AFFILIATE_CONFIG.hotelServiceName,
     stadiumName: config.stadiumName,
     areaText: config.areaText,
