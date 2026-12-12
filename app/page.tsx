@@ -380,7 +380,7 @@ function GameModal({
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 text-sm font-bold text-white group-hover:text-blue-300 transition-colors">
-                        <span>🏨 {game.stadium.short_name}周辺のホテルを探す</span>
+                        <span>{game.stadium.short_name}周辺のホテルを探す</span>
                       </div>
                       <p className="text-xs text-slate-400 mt-1 truncate">
                         {hotelInfo.areaText} （{hotelInfo.serviceName}）
