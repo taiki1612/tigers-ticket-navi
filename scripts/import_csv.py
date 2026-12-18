@@ -407,9 +407,13 @@ def parse_games(csv_path: Path, title_to_id: dict[str, str]) -> list[dict[str, A
         year = date_str[:4]
         game_id = f"T-{year}-{mmdd}-{seq:03d}"
 
-        # 発売IDの解決
+        # 発売IDの解決（「未定」「無観客」等は販売枠なしとして扱う）
         sale_id: str | None = None
-        if sale_title and sale_title not in ("未定", "未発表", "-"):
+        if (
+            sale_title
+            and sale_title not in ("未定", "未発表", "-", "なし")
+            and "無観客" not in sale_title
+        ):
             if sale_title in title_to_id:
                 sale_id = title_to_id[sale_title]
             elif sale_title.startswith("sale_"):
