@@ -178,6 +178,10 @@ STADIUM_KEYWORDS: list[tuple[str, str]] = [
     ("鹿児島", "kagoshima"), ("平和リース", "kagoshima"), ("鴨池", "kagoshima"),
     ("宮崎", "miyazaki"), ("サンマリン", "miyazaki"),
     ("北九州", "kitakyushu"),
+    ("浦添", "urasoe"), ("urasoe", "urasoe"),
+    ("宜野湾", "ginowan"), ("ginowan", "ginowan"),
+    ("名護", "nago"), ("nago", "nago"),
+    ("鳴門", "naruto"), ("オロナミン", "naruto"), ("naruto", "naruto"),
 ]
 
 

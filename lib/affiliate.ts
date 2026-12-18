@@ -163,6 +163,34 @@ export const STADIUM_HOTEL_MAP: Record<string, StadiumHotelConfig> = {
     areaText: '新潟駅・万代・鳥屋野潟周辺',
     isVisitorRecommend: true,
   },
+  urasoe: {
+    stadiumId: 'urasoe',
+    stadiumName: 'ANA BALL PARK 浦添',
+    affiliateUrl: '',
+    areaText: '浦添・那覇・おもろまち周辺',
+    isVisitorRecommend: true,
+  },
+  ginowan: {
+    stadiumId: 'ginowan',
+    stadiumName: 'ユニオンですからスタジアム宜野湾',
+    affiliateUrl: '',
+    areaText: '宜野湾・北谷・那覇周辺',
+    isVisitorRecommend: true,
+  },
+  nago: {
+    stadiumId: 'nago',
+    stadiumName: 'Enagicスタジアム名護',
+    affiliateUrl: '',
+    areaText: '名護・恩納村周辺',
+    isVisitorRecommend: true,
+  },
+  naruto: {
+    stadiumId: 'naruto',
+    stadiumName: 'オロナミンC球場（鳴門）',
+    affiliateUrl: '',
+    areaText: '鳴門・徳島駅周辺',
+    isVisitorRecommend: true,
+  },
 };
 
 /**
