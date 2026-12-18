@@ -164,6 +164,7 @@ STADIUM_KEYWORDS: list[tuple[str, str]] = [
     # 地方球場
     ("倉敷", "kurashiki"), ("マスカット", "kurashiki"), ("kurashiki", "kurashiki"),
     ("ほっともっと", "kobe"), ("神戸", "kobe"), ("kobe", "kobe"),
+    ("sgl", "amagasaki"), ("ｓｇｌ", "amagasaki"), ("尼崎", "amagasaki"), ("日鉄鋼板", "amagasaki"), ("amagasaki", "amagasaki"),
     ("沖縄", "okinawa"), ("セルラー", "okinawa"), ("那覇", "okinawa"),
     ("静岡", "shizuoka"), ("草薙", "shizuoka"),
     ("松山", "matsuyama"), ("坊っちゃん", "matsuyama"),

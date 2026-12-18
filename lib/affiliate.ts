@@ -128,6 +128,13 @@ export const STADIUM_HOTEL_MAP: Record<string, StadiumHotelConfig> = {
     areaText: '総合運動公園・三宮・新長田周辺',
     isVisitorRecommend: false,
   },
+  amagasaki: {
+    stadiumId: 'amagasaki',
+    stadiumName: '日鉄鋼板 ＳＧＬスタジアム 尼崎',
+    affiliateUrl: '',
+    areaText: '大物・尼崎・梅田周辺',
+    isVisitorRecommend: false,
+  },
   okinawa: {
     stadiumId: 'okinawa',
     stadiumName: '沖縄セルラースタジアム那覇',

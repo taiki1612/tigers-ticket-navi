@@ -5,6 +5,7 @@
 INSERT INTO stadiums (id, name, short_name) VALUES
   ('kurashiki',  '倉敷マスカットスタジアム',          '倉敷'),
   ('kobe',       'ほっともっとフィールド神戸',        'ほっと神戸'),
+  ('amagasaki',  '日鉄鋼板 ＳＧＬスタジアム 尼崎',    'SGL尼崎'),
   ('okinawa',    '沖縄セルラースタジアム那覇',        '那覇'),
   ('shizuoka',   '静岡草薙球場',                      '静岡'),
   ('matsuyama',  '松山坊っちゃんスタジアム',          '松山'),
