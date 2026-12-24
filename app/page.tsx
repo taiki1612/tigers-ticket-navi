@@ -60,10 +60,15 @@ function isPastGame(game: Game, todayStr: string): boolean {
 // チケット発売バッジ
 // ============================================================
 
+function isNoSpectatorsSale(sale: TicketSale | null | undefined): boolean {
+  return Boolean(sale?.title.includes('無観客'));
+}
+
 function getTicketStatus(sale: TicketSale | null): {
   label: string; color: string;
 } | null {
   if (!sale) return null;
+  if (isNoSpectatorsSale(sale)) return { label: '無観客開催', color: 'slate' };
   const now = new Date();
   const saleDate = new Date(sale.sale_date);
   if (now >= saleDate) return { label: '発売中', color: 'emerald' };
@@ -78,6 +83,13 @@ function getTicketStatus(sale: TicketSale | null): {
 function TicketBadge({ sale }: { sale: TicketSale | null }) {
   const status = getTicketStatus(sale);
   if (!status) return null;
+  if (status.color === 'slate') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-slate-200/80 px-3 py-1 text-xs font-bold text-slate-600 ring-1 ring-slate-300">
+        {status.label}
+      </span>
+    );
+  }
   if (status.color === 'emerald') {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
@@ -97,6 +109,13 @@ function TicketBadge({ sale }: { sale: TicketSale | null }) {
 /** カレンダーセル用のコンパクトなチケット状態表示 */
 function MiniTicketStatus({ sale }: { sale: TicketSale | null }) {
   if (!sale) return null;
+  if (isNoSpectatorsSale(sale)) {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 truncate">
+        <span className="truncate">無観客開催</span>
+      </span>
+    );
+  }
   const now = new Date();
   const saleDate = new Date(sale.sale_date);
   if (now >= saleDate) {
@@ -243,6 +262,7 @@ function GameModal({
   }, [onClose]);
 
   const isPast = game ? isPastGame(game, getTodayDateStr()) : false;
+  const isNoSpectators = game ? isNoSpectatorsSale(game.ticket_sale) : false;
   const hostTheme = game ? getTeamTheme(game.home_team.id) : null;
 
   return (
@@ -314,8 +334,8 @@ function GameModal({
             </div>
           )}
 
-          {/* チケット購入リンク（当日・未来の試合のみ） */}
-          {!isPast && (
+          {/* チケット購入リンク（当日・未来かつ有観客の試合のみ） */}
+          {!isPast && !isNoSpectators && (
             <div className="space-y-2 mb-5">
               <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">
                 チケット購入
@@ -354,8 +374,8 @@ function GameModal({
             </div>
           )}
 
-          {/* 周辺ホテル予約・遠征サポート（楽天トラベル連携・URL設定済みの球場のみ表示） */}
-          {(() => {
+          {/* 周辺ホテル予約・遠征サポート（楽天トラベル連携・URL設定済み＆有観客の試合のみ表示） */}
+          {!isNoSpectators && (() => {
             const hotelInfo = getStadiumHotelLink(game.stadium.id);
             if (!hotelInfo) return null;
             return (
