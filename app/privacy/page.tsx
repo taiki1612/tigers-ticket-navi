@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { ArrowLeft, ShieldCheck, AlertCircle, ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
+import { SiteHeader } from '@/components/SiteHeader';
+import { SiteFooter } from '@/components/SiteFooter';
 
 export const metadata: Metadata = {
   title: 'プライバシーポリシー・免責事項 | 阪神チケットナビ',
@@ -9,13 +11,15 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="min-h-dvh bg-gradient-to-b from-yellow-50/70 via-white to-slate-50 py-8 px-4 sm:px-6">
-      <div className="mx-auto max-w-3xl">
+    <div className="min-h-dvh flex flex-col bg-slate-50/70">
+      <SiteHeader activePath="/privacy" />
+
+      <main className="flex-1 mx-auto w-full max-w-3xl py-8 px-4 sm:px-6">
         {/* ナビゲーション */}
-        <div className="mb-6">
+        <div className="mb-5">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-neutral-800 hover:text-yellow-600 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-neutral-800 hover:text-neutral-600 transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>カレンダー・日程表へ戻る</span>
@@ -23,7 +27,9 @@ export default function PrivacyPage() {
         </div>
 
         {/* メインカード */}
-        <article className="rounded-2xl bg-white p-6 sm:p-10 shadow-sm border border-slate-200">
+        <article className="overflow-hidden rounded-2xl bg-white shadow-xs border border-slate-200">
+          <div className="h-1.5 w-full bg-[#FFE201]" />
+          <div className="p-6 sm:p-10">
           <div className="flex items-center gap-2.5 mb-2 text-yellow-600">
             <ShieldCheck className="h-6 w-6" />
             <h1 className="text-xl sm:text-2xl font-black text-neutral-950">
@@ -122,7 +128,7 @@ export default function PrivacyPage() {
           </div>
 
           {/* フッターリンク */}
-          <div className="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between">
+          <div className="mt-10 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
             <Link
               href="/"
               className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-neutral-900 transition-colors"
@@ -130,18 +136,29 @@ export default function PrivacyPage() {
               <ArrowLeft className="h-3.5 w-3.5" />
               トップページへ戻る
             </Link>
-            <a
-              href="https://www.hanshintigers.jp/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-yellow-600 transition-colors"
-            >
-              <span>阪神タイガース公式サイト</span>
-              <ExternalLink className="h-3 w-3" />
-            </a>
+            <div className="flex items-center gap-4">
+              <Link
+                href="/about"
+                className="text-xs font-bold text-slate-500 hover:text-neutral-900 transition-colors"
+              >
+                運営者情報・お問い合わせ
+              </Link>
+              <a
+                href="https://www.hanshintigers.jp/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-yellow-600 transition-colors"
+              >
+                <span>阪神タイガース公式サイト</span>
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </div>
+          </div>
           </div>
         </article>
-      </div>
+      </main>
+
+      <SiteFooter />
     </div>
   );
 }
