@@ -180,7 +180,7 @@ export default async function GuideDetailPage({ params }: PageProps) {
                   </a>
                 </div>
 
-                <p className="text-[11px] text-[#71717A]">
+                <p className="text-[13px] text-[#3F3F46]">
                   PR・{hotelInfo.serviceName}
                 </p>
               </div>
