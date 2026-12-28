@@ -51,12 +51,12 @@ export function GuideMarkdown({ content, headings }: GuideMarkdownProps) {
   });
 
   return (
-    <div className="guide-markdown text-[15px] sm:text-base leading-8 text-slate-700">
+    <div className="guide-markdown text-[15px] sm:text-base font-normal leading-[1.85] tracking-normal text-[#09090B]">
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
           h1: ({ children }) => (
-            <h1 className="text-2xl sm:text-3xl font-black text-neutral-950 tracking-tight mt-2 mb-5">
+            <h1 className="text-2xl sm:text-[28px] font-bold tracking-[-0.02em] leading-[1.25] text-[#09090B] mt-2 mb-5">
               {children}
             </h1>
           ),
@@ -66,59 +66,57 @@ export function GuideMarkdown({ content, headings }: GuideMarkdownProps) {
             return (
               <h2
                 id={id}
-                className="scroll-mt-24 mt-10 mb-4 flex items-center gap-2.5 border-b-2 border-slate-100 pb-2.5 text-lg sm:text-xl font-black text-neutral-950 tracking-tight"
+                className="scroll-mt-20 mt-10 mb-4 flex items-center gap-2.5 border-b border-[#E4E4E7] pb-2.5 text-[19px] sm:text-[22px] font-bold tracking-[-0.015em] leading-[1.35] text-[#09090B]"
               >
                 <span
                   aria-hidden="true"
-                  className="inline-block h-5 w-1.5 shrink-0 rounded-full bg-[#FFE201] ring-1 ring-neutral-900/15"
+                  className="inline-block h-5 w-[3px] shrink-0 rounded-full bg-[#FFE201]"
                 />
                 <span>{children}</span>
               </h2>
             );
           },
           h3: ({ children }) => (
-            <h3 className="mt-7 mb-3 text-base sm:text-lg font-extrabold text-neutral-900 flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className="inline-block h-2 w-2 rounded-full bg-neutral-900 shrink-0"
-              />
-              <span>{children}</span>
+            <h3 className="mt-7 mb-3 text-base font-semibold tracking-normal leading-[1.4] text-[#09090B]">
+              {children}
             </h3>
           ),
           p: ({ children }) => (
-            <p className="my-4 leading-7 sm:leading-8 text-slate-700">
+            <p className="my-4 leading-[1.85] tracking-normal text-[#27272A]">
               {children}
             </p>
           ),
           strong: ({ children }) => (
-            <strong className="font-bold text-neutral-950">{children}</strong>
+            <strong className="font-semibold text-[#09090B]">{children}</strong>
           ),
           ul: ({ children }) => (
-            <ul className="my-4 space-y-2.5 pl-5 list-disc marker:text-neutral-900">
+            <ul className="my-4 space-y-2 pl-5 list-disc marker:text-[#71717A]">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="my-4 space-y-2.5 pl-5 list-decimal marker:font-bold marker:text-neutral-900">
+            <ol className="my-4 space-y-2 pl-5 list-decimal marker:text-[#52525B] marker:font-mono">
               {children}
             </ol>
           ),
           li: ({ children }) => (
-            <li className="leading-7 text-slate-700 pl-1">{children}</li>
+            <li className="leading-[1.85] tracking-normal text-[#27272A] pl-1">
+              {children}
+            </li>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="my-6 rounded-r-xl border-l-4 border-[#FFE201] bg-slate-50 px-4 py-3 text-sm text-slate-600">
+            <blockquote className="my-6 rounded-r-md border-l-2 border-[#18181B] bg-[#FAFAFA] px-4 py-3 text-sm leading-[1.7] text-[#52525B]">
               {children}
             </blockquote>
           ),
-          hr: () => <hr className="my-8 border-slate-200" />,
+          hr: () => <hr className="my-8 border-[#E4E4E7]" />,
           table: ({ children }) => (
             <div className="my-6">
-              <p className="sm:hidden text-[11px] font-medium text-slate-400 text-right mb-1.5">
-                ← 表は横にスクロールできます →
+              <p className="sm:hidden text-[11px] text-[#71717A] text-right mb-1.5">
+                表は横にスクロールできます
               </p>
               <div
-                className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-xs"
+                className="w-full overflow-x-auto rounded-lg border border-[#E4E4E7] bg-white"
                 tabIndex={0}
                 role="region"
                 aria-label="試合日程表"
@@ -130,30 +128,30 @@ export function GuideMarkdown({ content, headings }: GuideMarkdownProps) {
             </div>
           ),
           thead: ({ children }) => (
-            <thead className="bg-neutral-950 text-white border-b-2 border-[#FFE201]">
+            <thead className="bg-[#F4F4F5] border-b border-[#E4E4E7]">
               {children}
             </thead>
           ),
           tbody: ({ children }) => (
-            <tbody className="divide-y divide-slate-100 bg-white">
+            <tbody className="divide-y divide-[#E4E4E7] bg-white">
               {children}
             </tbody>
           ),
           tr: ({ children }) => (
-            <tr className="even:bg-slate-50/70 hover:bg-yellow-50/50 transition-colors">
+            <tr className="hover:bg-[#FAFAFA] transition-colors duration-150">
               {children}
             </tr>
           ),
           th: ({ children }) => (
             <th
               scope="col"
-              className="px-3.5 sm:px-4 py-3 text-xs font-black tracking-wide text-[#FFE201] whitespace-nowrap"
+              className="px-4 py-3 text-xs font-semibold text-[#09090B] whitespace-nowrap [font-variant-numeric:tabular-nums]"
             >
               {children}
             </th>
           ),
           td: ({ children }) => (
-            <td className="px-3.5 sm:px-4 py-3 text-slate-700 align-top leading-6">
+            <td className="px-4 py-3 text-[#27272A] align-top leading-[1.6] [font-variant-numeric:tabular-nums]">
               {children}
             </td>
           ),
@@ -171,10 +169,10 @@ export function GuideMarkdown({ content, headings }: GuideMarkdownProps) {
                 return (
                   <Link
                     href={internalPath}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-neutral-950 px-3 py-1.5 text-xs sm:text-sm font-black text-[#FFE201] hover:bg-neutral-800 transition-colors shadow-xs align-middle my-1 ml-0.5"
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#0A0A0A] px-3.5 py-1.5 text-xs sm:text-sm font-medium text-white hover:bg-[#27272A] transition-colors duration-150 align-middle my-1 ml-1"
                   >
-                    <CalendarDays className="h-3.5 w-3.5 shrink-0" />
-                    <span>阪神チケットナビ（日程カレンダー）を見る</span>
+                    <CalendarDays className="h-3.5 w-3.5 text-[#FFE201] shrink-0" />
+                    <span>阪神チケットナビで日程を見る</span>
                     <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                   </Link>
                 );
@@ -183,7 +181,7 @@ export function GuideMarkdown({ content, headings }: GuideMarkdownProps) {
               return (
                 <Link
                   href={internalPath}
-                  className="font-bold text-neutral-950 underline decoration-[#FFE201] decoration-2 underline-offset-4 hover:bg-yellow-100/70 rounded px-0.5 transition-colors"
+                  className="text-[#0070F3] hover:underline underline-offset-4 transition-colors duration-150"
                 >
                   {children}
                 </Link>
@@ -195,10 +193,10 @@ export function GuideMarkdown({ content, headings }: GuideMarkdownProps) {
                 href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-0.5 font-bold text-neutral-950 underline decoration-[#FFE201] decoration-2 underline-offset-4 hover:bg-yellow-100/70 rounded px-0.5 transition-colors break-all sm:break-normal"
+                className="inline-flex items-center gap-0.5 text-[#0070F3] hover:underline underline-offset-4 transition-colors duration-150 break-all sm:break-normal"
               >
                 <span>{children}</span>
-                <ExternalLink className="h-3.5 w-3.5 inline shrink-0 text-slate-500" />
+                <ExternalLink className="h-3.5 w-3.5 inline shrink-0 opacity-80" />
               </a>
             );
           },
