@@ -164,6 +164,7 @@ STADIUM_KEYWORDS: list[tuple[str, str]] = [
     # 地方球場
     ("倉敷", "kurashiki"), ("マスカット", "kurashiki"), ("kurashiki", "kurashiki"),
     ("ほっともっと", "kobe"), ("神戸", "kobe"), ("kobe", "kobe"),
+    ("sgl", "amagasaki"), ("ｓｇｌ", "amagasaki"), ("尼崎", "amagasaki"), ("日鉄鋼板", "amagasaki"), ("amagasaki", "amagasaki"),
     ("沖縄", "okinawa"), ("セルラー", "okinawa"), ("那覇", "okinawa"),
     ("静岡", "shizuoka"), ("草薙", "shizuoka"),
     ("松山", "matsuyama"), ("坊っちゃん", "matsuyama"),
@@ -177,6 +178,10 @@ STADIUM_KEYWORDS: list[tuple[str, str]] = [
     ("鹿児島", "kagoshima"), ("平和リース", "kagoshima"), ("鴨池", "kagoshima"),
     ("宮崎", "miyazaki"), ("サンマリン", "miyazaki"),
     ("北九州", "kitakyushu"),
+    ("浦添", "urasoe"), ("urasoe", "urasoe"),
+    ("宜野湾", "ginowan"), ("ginowan", "ginowan"),
+    ("名護", "nago"), ("nago", "nago"),
+    ("鳴門", "naruto"), ("オロナミン", "naruto"), ("naruto", "naruto"),
 ]
 
 
@@ -406,10 +411,12 @@ def parse_games(csv_path: Path, title_to_id: dict[str, str]) -> list[dict[str, A
         year = date_str[:4]
         game_id = f"T-{year}-{mmdd}-{seq:03d}"
 
-        # 発売IDの解決
+        # 発売IDの解決（「無観客」を含む場合は専用の無観客枠へ自動紐付け）
         sale_id: str | None = None
-        if sale_title and sale_title not in ("未定", "未発表", "-"):
-            if sale_title in title_to_id:
+        if sale_title and sale_title not in ("未定", "未発表", "-", "なし"):
+            if "無観客" in sale_title:
+                sale_id = title_to_id.get("無観客開催") or "sale_no_spectators"
+            elif sale_title in title_to_id:
                 sale_id = title_to_id[sale_title]
             elif sale_title.startswith("sale_"):
                 sale_id = sale_title

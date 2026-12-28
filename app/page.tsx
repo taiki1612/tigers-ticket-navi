@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
+  BookOpen,
   CalendarDays,
   List,
   ChevronLeft,
@@ -18,6 +19,7 @@ import {
 import { fetchGames, type Game, type TicketSale } from '@/lib/supabase';
 import { getStadiumHotelLink } from '@/lib/affiliate';
 import { getTeamTheme, TEAM_THEMES, CENTRAL_VISITOR_LEGEND_IDS } from '@/lib/teams';
+import { SiteFooter } from '@/components/SiteFooter';
 
 // ============================================================
 // 定数・ユーティリティ
@@ -60,10 +62,15 @@ function isPastGame(game: Game, todayStr: string): boolean {
 // チケット発売バッジ
 // ============================================================
 
+function isNoSpectatorsSale(sale: TicketSale | null | undefined): boolean {
+  return Boolean(sale?.title.includes('無観客'));
+}
+
 function getTicketStatus(sale: TicketSale | null): {
   label: string; color: string;
 } | null {
   if (!sale) return null;
+  if (isNoSpectatorsSale(sale)) return { label: '無観客開催', color: 'slate' };
   const now = new Date();
   const saleDate = new Date(sale.sale_date);
   if (now >= saleDate) return { label: '発売中', color: 'emerald' };
@@ -78,6 +85,13 @@ function getTicketStatus(sale: TicketSale | null): {
 function TicketBadge({ sale }: { sale: TicketSale | null }) {
   const status = getTicketStatus(sale);
   if (!status) return null;
+  if (status.color === 'slate') {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-slate-200/80 px-3 py-1 text-xs font-bold text-slate-600 ring-1 ring-slate-300">
+        {status.label}
+      </span>
+    );
+  }
   if (status.color === 'emerald') {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700 ring-1 ring-emerald-200">
@@ -97,6 +111,13 @@ function TicketBadge({ sale }: { sale: TicketSale | null }) {
 /** カレンダーセル用のコンパクトなチケット状態表示 */
 function MiniTicketStatus({ sale }: { sale: TicketSale | null }) {
   if (!sale) return null;
+  if (isNoSpectatorsSale(sale)) {
+    return (
+      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 truncate">
+        <span className="truncate">無観客開催</span>
+      </span>
+    );
+  }
   const now = new Date();
   const saleDate = new Date(sale.sale_date);
   if (now >= saleDate) {
@@ -243,6 +264,7 @@ function GameModal({
   }, [onClose]);
 
   const isPast = game ? isPastGame(game, getTodayDateStr()) : false;
+  const isNoSpectators = game ? isNoSpectatorsSale(game.ticket_sale) : false;
   const hostTheme = game ? getTeamTheme(game.home_team.id) : null;
 
   return (
@@ -314,8 +336,8 @@ function GameModal({
             </div>
           )}
 
-          {/* チケット購入リンク（当日・未来の試合のみ） */}
-          {!isPast && (
+          {/* チケット購入リンク（当日・未来かつ有観客の試合のみ） */}
+          {!isPast && !isNoSpectators && (
             <div className="space-y-2 mb-5">
               <p className="text-xs font-semibold text-slate-400 uppercase tracking-wide mb-3">
                 チケット購入
@@ -354,8 +376,8 @@ function GameModal({
             </div>
           )}
 
-          {/* 周辺ホテル予約・遠征サポート（楽天トラベル連携・URL設定済みの球場のみ表示） */}
-          {(() => {
+          {/* 周辺ホテル予約・遠征サポート（楽天トラベル連携・URL設定済み＆有観客の試合のみ表示） */}
+          {!isNoSpectators && (() => {
             const hotelInfo = getStadiumHotelLink(game.stadium.id);
             if (!hotelInfo) return null;
             return (
@@ -802,11 +824,11 @@ export default function HomePage() {
   const handleModalClose = useCallback(() => setSelectedGame(null), []);
 
   return (
-    <div className="min-h-dvh bg-slate-50/70">
+    <div className="min-h-dvh flex flex-col bg-slate-50/70">
       {/* ヘッダー（白ベース＋タイガースイエローアクセント） */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200/80 shadow-xs">
         <div className="mx-auto max-w-6xl px-3 sm:px-6 py-3 md:py-3.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0 group">
             <img
               src="/icon.png"
               alt="阪神チケットナビ ロゴ"
@@ -815,42 +837,76 @@ export default function HomePage() {
               className="shrink-0 h-9 w-9 md:h-10 md:w-10 rounded-lg shadow-xs border border-neutral-800/80 object-cover"
             />
             <div className="min-w-0">
-              <h1 className="text-sm sm:text-base md:text-lg font-black text-neutral-950 leading-tight tracking-tight truncate">
+              <h1 className="text-sm sm:text-base md:text-lg font-black text-neutral-950 leading-tight tracking-tight truncate group-hover:text-neutral-700 transition-colors">
                 阪神チケットナビ
               </h1>
               <p className="text-[10px] md:text-xs font-medium text-slate-500 tracking-wide truncate">
                 阪神タイガース 試合日程・チケット＆遠征ナビ
               </p>
             </div>
-          </div>
+          </Link>
 
-          {/* 表示切り替えトグル */}
-          <div className="shrink-0 flex items-center gap-1 bg-slate-100 rounded-xl p-1 border border-slate-200/70">
-            <button
-              onClick={() => setViewMode('calendar')}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3.5 py-1.5 text-xs md:text-sm font-bold transition-all ${
-                viewMode === 'calendar' ? 'bg-white text-neutral-950 shadow-xs' : 'text-slate-500 hover:text-neutral-900'
-              }`}
-              aria-pressed={viewMode === 'calendar'}
+          <div className="shrink-0 flex items-center gap-2 sm:gap-3">
+            {/* PC表示：観戦・遠征ガイドへのヘッダー導線 */}
+            <Link
+              href="/guide"
+              className="hidden md:inline-flex items-center gap-1.5 rounded-xl bg-neutral-950 px-3.5 py-2 text-xs md:text-sm font-black text-[#FFE201] hover:bg-neutral-800 transition-colors shadow-xs"
             >
-              <CalendarDays className="h-3.5 w-3.5 md:h-4 md:w-4" />
-              カレンダー
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={`flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3.5 py-1.5 text-xs md:text-sm font-bold transition-all ${
-                viewMode === 'list' ? 'bg-white text-neutral-950 shadow-xs' : 'text-slate-500 hover:text-neutral-900'
-              }`}
-              aria-pressed={viewMode === 'list'}
-            >
-              <List className="h-3.5 w-3.5 md:h-4 md:w-4" />
-              リスト
-            </button>
+              <BookOpen className="h-4 w-4 shrink-0" />
+              <span>遠征・観戦ガイド</span>
+            </Link>
+
+            {/* 表示切り替えトグル */}
+            <div className="shrink-0 flex items-center gap-1 bg-slate-100 rounded-xl p-1 border border-slate-200/70">
+              <button
+                onClick={() => setViewMode('calendar')}
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3.5 py-1.5 text-xs md:text-sm font-bold transition-all ${
+                  viewMode === 'calendar' ? 'bg-white text-neutral-950 shadow-xs' : 'text-slate-500 hover:text-neutral-900'
+                }`}
+                aria-pressed={viewMode === 'calendar'}
+              >
+                <CalendarDays className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                カレンダー
+              </button>
+              <button
+                onClick={() => setViewMode('list')}
+                className={`flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3.5 py-1.5 text-xs md:text-sm font-bold transition-all ${
+                  viewMode === 'list' ? 'bg-white text-neutral-950 shadow-xs' : 'text-slate-500 hover:text-neutral-900'
+                }`}
+                aria-pressed={viewMode === 'list'}
+              >
+                <List className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                リスト
+              </button>
+            </div>
           </div>
         </div>
+
+        {/* モバイル表示：観戦・遠征ガイドへのコンパクトなサブナビ */}
+        <nav
+          aria-label="ページ切り替え"
+          className="md:hidden border-t border-slate-100 bg-slate-50/90"
+        >
+          <div className="mx-auto max-w-6xl px-3 py-1.5 grid grid-cols-2 gap-1.5">
+            <span
+              aria-current="page"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#FFE201] px-2.5 py-1.5 text-xs font-black text-neutral-950"
+            >
+              <CalendarDays className="h-3.5 w-3.5 shrink-0" />
+              <span>試合日程</span>
+            </span>
+            <Link
+              href="/guide"
+              className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-white border border-slate-200 px-2.5 py-1.5 text-xs font-black text-neutral-900 hover:border-neutral-400 transition-colors"
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0 text-neutral-700" />
+              <span>遠征・観戦ガイド</span>
+            </Link>
+          </div>
+        </nav>
       </header>
 
-      <main className="mx-auto max-w-6xl px-3 sm:px-6 py-4 md:py-6">
+      <main className="flex-1 mx-auto w-full max-w-6xl px-3 sm:px-6 py-4 md:py-6">
         {/* メインエラー表示（試合データ取得失敗） */}
         {error && (
           <div className="mb-4 flex items-start gap-3 rounded-2xl bg-rose-50 p-4 text-sm text-rose-700 ring-1 ring-rose-200">
@@ -944,33 +1000,10 @@ export default function HomePage() {
             )
         )}
 
-        {/* フッター */}
-        {!loading && (
-          <footer className="mt-12 pb-10 text-center text-xs text-slate-400 space-y-2">
-            <div className="flex items-center justify-center gap-4 text-xs font-medium text-slate-500">
-              <Link
-                href="/privacy"
-                className="hover:text-yellow-700 underline underline-offset-4 transition-colors"
-              >
-                プライバシーポリシー・免責事項
-              </Link>
-            </div>
-            <p>このサイトは非公式のファンサイトです。</p>
-            <p>
-              公式情報は{' '}
-              <a
-                href="https://www.hanshintigers.jp/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:text-yellow-600"
-              >
-                阪神タイガース公式サイト
-              </a>
-              {' '}でご確認ください。
-            </p>
-          </footer>
-        )}
       </main>
+
+      {/* フッター */}
+      {!loading && <SiteFooter />}
 
       {/* 試合詳細モーダル */}
       <GameModal
