@@ -73,17 +73,33 @@
   --font-mono: var(--font-mono-stack);
 }
 
-html {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-}
+@layer base {
+  html {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
 
-body {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  font-family: var(--font-sans-stack);
-  letter-spacing: 0;
-  line-height: 1.6;
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-sans-stack);
+    letter-spacing: 0;
+    line-height: 1.6;
+  }
+
+  /* ネイティブ <dialog> のデフォルトスタイルリセット（ユーティリティの max-w-* / bg-* を上書きしないよう base レイヤーに配置） */
+  dialog {
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: 100vw;
+    max-height: 100dvh;
+  }
+
+  dialog::backdrop {
+    background-color: rgba(9, 9, 11, 0.45);
+    backdrop-filter: blur(2px);
+  }
 }
 
 /* Level 1: カードの繊細な重なり影 */
@@ -100,20 +116,6 @@ body {
 .tabular-mono {
   font-family: var(--font-mono-stack);
   font-variant-numeric: tabular-nums;
-}
-
-/* ネイティブ <dialog> のデフォルトスタイルリセット */
-dialog {
-  padding: 0;
-  border: none;
-  background: transparent;
-  max-width: 100vw;
-  max-height: 100dvh;
-}
-
-dialog::backdrop {
-  background-color: rgba(9, 9, 11, 0.45);
-  backdrop-filter: blur(2px);
 }
 
 /* スクロールバーの細スタイル */

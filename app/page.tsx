@@ -388,7 +388,7 @@ function GameModal({
     <dialog
       ref={dialogRef}
       closedby="any"
-      className="w-[96vw] sm:w-[92vw] max-w-lg rounded-xl bg-white text-[#09090B] shadow-level-5 m-auto p-0 overflow-hidden"
+      className="w-[96vw] sm:w-[92vw] max-w-[640px] rounded-xl bg-white text-[#09090B] shadow-level-5 m-auto p-0 overflow-hidden"
     >
       {game && opponentTheme && (
         <div>
