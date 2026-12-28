@@ -309,9 +309,16 @@ function CalendarLegend() {
         </div>
       </div>
 
-      {/* 2段目：左ライン（対戦相手カラー） */}
+      {/* 2段目：左ライン（主催球団カラー） */}
       <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[11px] text-[#52525B]">
-        <span className="font-semibold text-[#3F3F46]">左ライン（対戦相手）:</span>
+        <span className="font-semibold text-[#3F3F46]">左ライン（主催球団）:</span>
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className="inline-block h-3 w-1 rounded-full"
+            style={{ backgroundColor: TEAM_THEMES.T.primary }}
+          />
+          <span>{TEAM_THEMES.T.label}</span>
+        </span>
         {CENTRAL_VISITOR_LEGEND_IDS.map((teamId) => {
           const t = TEAM_THEMES[teamId];
           return (
@@ -381,7 +388,7 @@ function GameModal({
 
   const isPast = game ? isPastGame(game, getTodayDateStr()) : false;
   const isNoSpectators = game ? isNoSpectatorsSale(game.ticket_sale) : false;
-  const opponentTheme = game ? getTeamTheme(game.opponent.id) : null;
+  const hostTheme = game ? getTeamTheme(game.home_team.id) : null;
 
   return (
     // @ts-ignore closedby は実験的属性
@@ -390,10 +397,10 @@ function GameModal({
       closedby="any"
       className="w-[96vw] sm:w-[92vw] max-w-[640px] rounded-xl bg-white text-[#09090B] shadow-level-5 m-auto p-0 overflow-hidden"
     >
-      {game && opponentTheme && (
+      {game && hostTheme && (
         <div>
-          {/* 対戦相手カラーのトップライン */}
-          <div className="h-1 w-full" style={{ backgroundColor: opponentTheme.primary }} />
+          {/* 主催球団（ホームチーム）カラーのトップライン */}
+          <div className="h-1 w-full" style={{ backgroundColor: hostTheme.primary }} />
 
           {/* モーダルヘッダー */}
           <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-[#E4E4E7] flex items-start justify-between gap-3">
@@ -568,14 +575,14 @@ function GameListRow({
   const todayStr = getTodayDateStr();
   const isMuted = isPastGame(game, todayStr);
   const isToday = game.game_date === todayStr;
-  const opponentTheme = getTeamTheme(game.opponent.id);
+  const hostTheme = getTeamTheme(game.home_team.id);
   const stadiumLabel = getCalendarStadiumLabel(game.stadium);
   const opponentLabel = getCalendarTeamLabel(game.opponent);
 
   return (
     <button
       onClick={onClick}
-      style={!isMuted ? { borderLeftColor: opponentTheme.primary } : undefined}
+      style={!isMuted ? { borderLeftColor: hostTheme.primary } : undefined}
       className={`w-full text-left rounded-lg border px-4 py-3.5 min-h-[60px] shadow-level-1 transition-colors duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#09090B] focus-visible:ring-offset-1 ${
         isSelected
           ? 'bg-[#FEFCE8] border-[#18181B] border-l-4 ring-2 ring-[#FFE201]'
@@ -712,8 +719,8 @@ function CalendarView({
           const isDayMuted =
             dayGames.length > 0 && dayGames.every((g) => isPastGame(g, todayStr));
           const isSelected = Boolean(primaryGame && activeGameId === primaryGame.id);
-          const opponentTheme = primaryGame
-            ? getTeamTheme(primaryGame.opponent.id)
+          const hostTheme = primaryGame
+            ? getTeamTheme(primaryGame.home_team.id)
             : null;
           const stadiumLabel = primaryGame
             ? getCalendarStadiumLabel(primaryGame.stadium)
@@ -737,8 +744,8 @@ function CalendarView({
                     : 'bg-white border-[#E4E4E7] border-l-4 hover:bg-[#F4F4F5] hover:border-[#71717A]';
 
           const leftAccentStyle =
-            !isDayMuted && opponentTheme
-              ? { borderLeftColor: opponentTheme.primary }
+            !isDayMuted && hostTheme
+              ? { borderLeftColor: hostTheme.primary }
               : undefined;
 
           return (
