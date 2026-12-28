@@ -1,12 +1,47 @@
 @import "tailwindcss";
 
 :root {
+  /* Backgrounds */
+  --bg-page: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F4F4F5;
+  --bg-inverse: #0A0A0A;
+
+  /* Borders */
+  --border-default: #E4E4E7;
+  --border-strong: #18181B;
+
+  /* Text */
+  --text-primary: #09090B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+  --text-on-dark: #FFFFFF;
+
+  /* Brand Accent (Hanshin Tigers) */
+  --brand-black: #0A0A0A;
+  --brand-yellow: #FFE201;
+  --brand-yellow-hover: #F5D800;
+  --brand-yellow-soft: #FEFCE8;
+  --brand-yellow-border: #FDE047;
+
+  /* Semantic Status (Ticket Sales) */
+  --status-onsale-bg: #ECFDF5;
+  --status-onsale-text: #065F46;
+  --status-upcoming-bg: #F4F4F5;
+  --status-upcoming-text: #18181B;
+  --status-soldout-bg: #F4F4F5;
+  --status-soldout-text: #A1A1AA;
+
+  /* Links (Article body inline links only) */
+  --link: #0070F3;
+
+  /* Legacy aliases */
   --tigers-yellow: #FFE201;
-  --tigers-black: #1a1a1a;
+  --tigers-black: #0A0A0A;
 
   /* セ・リーグ */
-  --team-giants: #F97709;
   --team-tigers: #FFE201;
+  --team-giants: #F97709;
   --team-carp: #FF0000;
   --team-dragons: #1EB2E9;
   --team-baystars: #003F8E;
@@ -19,20 +54,68 @@
   --team-marines: #F2E329;
   --team-lions: #051E46;
   --team-eagles: #870010;
+
+  /* Typography */
+  --font-sans-stack: "Inter", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  --font-mono-stack: "Geist Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Elevation (layered subtle shadows + hairline border) */
+  --shadow-level-1: 0 1px 2px rgba(0, 0, 0, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.5);
+  --shadow-level-5:
+    0 0 0 1px rgba(0, 0, 0, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.06),
+    0 12px 28px rgba(0, 0, 0, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
-/* ネイティブ <dialog> のデフォルトスタイルリセット */
-dialog {
-  padding: 0;
-  border: none;
-  background: transparent;
-  max-width: 100vw;
-  max-height: 100dvh;
+@theme inline {
+  --font-sans: var(--font-sans-stack);
+  --font-mono: var(--font-mono-stack);
 }
 
-dialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.6);
-  backdrop-filter: blur(4px);
+@layer base {
+  html {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+  }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--font-sans-stack);
+    letter-spacing: 0;
+    line-height: 1.6;
+  }
+
+  /* ネイティブ <dialog> のデフォルトスタイルリセット（ユーティリティの max-w-* / bg-* を上書きしないよう base レイヤーに配置） */
+  dialog {
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: 100vw;
+    max-height: 100dvh;
+  }
+
+  dialog::backdrop {
+    background-color: rgba(9, 9, 11, 0.45);
+    backdrop-filter: blur(2px);
+  }
+}
+
+/* Level 1: カードの繊細な重なり影 */
+.shadow-level-1 {
+  box-shadow: var(--shadow-level-1);
+}
+
+/* Level 5: モーダル専用の重ね影＋inset罫線 */
+.shadow-level-5 {
+  box-shadow: var(--shadow-level-5);
+}
+
+/* 数字・日付・時刻の等幅揃え */
+.tabular-mono {
+  font-family: var(--font-mono-stack);
+  font-variant-numeric: tabular-nums;
 }
 
 /* スクロールバーの細スタイル */
@@ -41,10 +124,10 @@ dialog::backdrop {
   width: 4px;
 }
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #F4F4F5;
   border-radius: 2px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: #D4D4D8;
   border-radius: 2px;
 }
