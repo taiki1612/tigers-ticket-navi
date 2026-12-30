@@ -32,7 +32,7 @@ export const STADIUM_HOTEL_MAP: Record<string, StadiumHotelConfig> = {
     stadiumId: 'kyosera',
     stadiumName: '京セラドーム大阪',
     affiliateUrl:
-      'https://hb.afl.rakuten.co.jp/hgc/5ac1288b.4c900342.5ac1288c.813848ac/?pc=https%3A%2F%2Ftravel.rakuten.co.jp%2Fyado%2Fosaka%2FD.html%3Flid%3Djparea_undated_arealink&link_type=hybrid_url&ut=eyJwYWdlIjoidXJsIiwidHlwZSI6Imh5YnJpZF91cmwiLCJjb2wiOjF9',
+      'https://af.moshimo.com/af/c/click?a_id=6029724&p_id=55&pc_id=55&pl_id=624&url=https%3A%2F%2Fsearch.travel.rakuten.co.jp%2Fds%2Fhotellist%2FJapan-Osaka-Osaka%3Ff_nen1%3D2027%26f_tuki1%3D3%26f_hi1%3D26%26f_nen2%3D2027%26f_tuki2%3D3%26f_hi2%3D27%26f_otona_su%3D2%26f_heya_su%3D1',
     areaText: 'ドーム前・大正・難波・心斎橋周辺',
   },
   tokyo: {
