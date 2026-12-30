@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { fetchGames, type Game, type Stadium, type Team, type TicketSale } from '@/lib/supabase';
 import { getStadiumHotelLink } from '@/lib/affiliate';
+import { getStadiumGoogleMapsUrl } from '@/lib/stadium-maps';
 import { getTeamTheme, TEAM_THEMES, CENTRAL_VISITOR_LEGEND_IDS } from '@/lib/teams';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
@@ -445,7 +446,17 @@ function GameModal({
               </div>
               <div className="flex items-center gap-2.5 text-[#09090B]">
                 <MapPin className="h-4 w-4 text-[#52525B] shrink-0" />
-                <span className="font-semibold text-[#09090B]">{game.stadium.name}</span>
+                <a
+                  href={getStadiumGoogleMapsUrl(game.stadium.id, game.stadium.name)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${game.stadium.name}をGoogleマップで開く`}
+                  title="Googleマップで場所を見る"
+                  className="inline-flex items-center gap-1 font-semibold text-[#09090B] underline decoration-[#A1A1AA] underline-offset-4 hover:text-[#0070F3] hover:decoration-[#0070F3] transition-colors duration-150 min-w-0"
+                >
+                  <span className="truncate">{game.stadium.name}</span>
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[#71717A]" />
+                </a>
                 <span className="ml-auto shrink-0 rounded-full bg-white border border-[#D4D4D8] px-2.5 py-0.5 text-xs font-medium text-[#3F3F46]">
                   {getCalendarStadiumLabel(game.stadium)}
                 </span>
