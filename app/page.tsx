@@ -526,7 +526,7 @@ function GameModal({
 
             {/* 周辺ホテル検索ボタン（黄色のピル型ボタン + 高コントラスト PR 表記） */}
             {!isNoSpectators && (() => {
-              const hotelInfo = getStadiumHotelLink(game.stadium.id);
+              const hotelInfo = getStadiumHotelLink(game.stadium.id, game.game_date);
               if (!hotelInfo) return null;
               return (
                 <div className="pt-4 border-t border-[#E4E4E7] space-y-2.5">

@@ -194,10 +194,73 @@ export const STADIUM_HOTEL_MAP: Record<string, StadiumHotelConfig> = {
 };
 
 /**
+ * もしもアフィリエイト経由の楽天トラベル検索URLについて、
+ * a_id / p_id / pc_id / pl_id はそのまま維持し、url= 内の宿泊日パラメータだけを
+ * 「チェックイン＝試合日 / チェックアウト＝翌日 / 大人2名・1室」に差し替える。
+ */
+function applyGameDateToMoshimoRakutenUrl(
+  baseUrl: string,
+  gameDate?: string
+): string {
+  if (!gameDate || !baseUrl.startsWith('https://af.moshimo.com/af/c/click?')) {
+    return baseUrl;
+  }
+
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(gameDate.trim());
+  if (!match) return baseUrl;
+
+  const urlMarker = '&url=';
+  const urlIndex = baseUrl.indexOf(urlMarker);
+  if (urlIndex === -1) return baseUrl;
+
+  const prefix = baseUrl.slice(0, urlIndex + urlMarker.length);
+  const encodedRest = baseUrl.slice(urlIndex + urlMarker.length);
+  const nextAmpIndex = encodedRest.indexOf('&');
+  const encodedTarget =
+    nextAmpIndex === -1 ? encodedRest : encodedRest.slice(0, nextAmpIndex);
+  const suffix = nextAmpIndex === -1 ? '' : encodedRest.slice(nextAmpIndex);
+
+  let decodedTarget: string;
+  try {
+    decodedTarget = decodeURIComponent(encodedTarget);
+  } catch {
+    return baseUrl;
+  }
+
+  if (!decodedTarget.includes('search.travel.rakuten.co.jp')) {
+    return baseUrl;
+  }
+
+  const checkinYear = Number(match[1]);
+  const checkinMonth = Number(match[2]);
+  const checkinDay = Number(match[3]);
+
+  const checkoutDate = new Date(
+    Date.UTC(checkinYear, checkinMonth - 1, checkinDay + 1)
+  );
+  const checkoutYear = checkoutDate.getUTCFullYear();
+  const checkoutMonth = checkoutDate.getUTCMonth() + 1;
+  const checkoutDay = checkoutDate.getUTCDate();
+
+  const targetBase = decodedTarget.split('?')[0];
+  const dynamicTarget =
+    `${targetBase}?f_nen1=${checkinYear}&f_tuki1=${checkinMonth}&f_hi1=${checkinDay}` +
+    `&f_nen2=${checkoutYear}&f_tuki2=${checkoutMonth}&f_hi2=${checkoutDay}` +
+    `&f_otona_su=2&f_heya_su=1`;
+
+  return `${prefix}${encodeURIComponent(dynamicTarget)}${suffix}`;
+}
+
+/**
  * 球場IDに基づいてホテル予約リンク情報を取得する。
+ * gameDate（"YYYY-MM-DD"）が渡された場合、もしも経由の楽天トラベルリンクの日付を
+ * 「チェックイン＝試合日・チェックアウト＝翌日（大人2名・1室）」に動的設定する。
  * アフィリエイトURLが未設定（空欄）の球場では null を返す。
  */
-export function getStadiumHotelLink(stadiumId: string): {
+export function getStadiumHotelLink(
+  stadiumId: string,
+  gameDate?: string
+): {
   url: string;
   serviceName: string;
   stadiumName: string;
@@ -209,8 +272,13 @@ export function getStadiumHotelLink(stadiumId: string): {
     return null;
   }
 
+  const url = applyGameDateToMoshimoRakutenUrl(
+    config.affiliateUrl.trim(),
+    gameDate
+  );
+
   return {
-    url: config.affiliateUrl.trim(),
+    url,
     serviceName: AFFILIATE_CONFIG.hotelServiceName,
     stadiumName: config.stadiumName,
     areaText: config.areaText,
